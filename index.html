@@ -897,9 +897,13 @@ async function planPageData(u){
       bx0=(pu.cx-pu.w/2-ox)*sc; bx1=(pu.cx+pu.w/2-ox)*sc;
       by0=(pu.cy-pu.h/2-oy)*sc; by1=(pu.cy+pu.h/2-oy)*sc;
     }
-    const pad=Math.max(bx1-bx0,by1-by0)*0.6+80;
-    const cx0=Math.max(0,Math.floor(bx0-pad)), cy0=Math.max(0,Math.floor(by0-pad));
-    const cx1=Math.min(meta.w,Math.ceil(bx1+pad)), cy1=Math.min(meta.h,Math.ceil(by1+pad));
+    const pad=Math.max(bx1-bx0,by1-by0)*0.12+30;
+    let ux0=bx0-pad, uy0=by0-pad, ux1=bx1+pad, uy1=by1+pad;
+    const AR=1.45, cw=ux1-ux0, ch=uy1-uy0;
+    if(cw/ch < AR){ const need=ch*AR-cw; ux0-=need/2; ux1+=need/2; }
+    else { const need=cw/AR-ch; uy0-=need/2; uy1+=need/2; }
+    const cx0=Math.max(0,Math.floor(ux0)), cy0=Math.max(0,Math.floor(uy0));
+    const cx1=Math.min(meta.w,Math.ceil(ux1)), cy1=Math.min(meta.h,Math.ceil(uy1));
     const img=await loadImgSrc(meta.img);
     const k=Math.min(2.5, 2200/Math.max(1,cx1-cx0));
     const cv=document.createElement('canvas');
@@ -918,7 +922,7 @@ async function planPageData(u){
     const lx=poly? poly.reduce(function(a,q){return a+q[0]},0)/poly.length : (bx0+bx1)/2;
     const ly=poly? poly.reduce(function(a,q){return a+q[1]},0)/poly.length : (by0+by1)/2;
     const lp=toC([lx,ly]);
-    const fs=Math.round(Math.min(30, 15*Math.min(k,1.8)));
+    const fs=Math.round(Math.min(26, 13*Math.min(k,1.6)));
     g.font='600 '+fs+'px Helvetica,Arial,sans-serif';
     const tw=g.measureText(u.code).width, pw=tw+fs*1.1, ph=fs*1.7;
     g.fillStyle='#91292A';
