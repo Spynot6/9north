@@ -897,9 +897,9 @@ async function planPageData(u){
       bx0=(pu.cx-side/2-ox)*sc; bx1=(pu.cx+side/2-ox)*sc;
       by0=(pu.cy-side/2-oy)*sc; by1=(pu.cy+side/2-oy)*sc;
     }
-    const pad=Math.max(bx1-bx0,by1-by0)*0.12+30;
+    const pad=Math.max(bx1-bx0,by1-by0)*0.08+22;
     let ux0=bx0-pad, uy0=by0-pad, ux1=bx1+pad, uy1=by1+pad;
-    const AR=1.45, cw=ux1-ux0, ch=uy1-uy0;
+    const AR=1.4, cw=ux1-ux0, ch=uy1-uy0;
     if(cw/ch < AR){ const need=ch*AR-cw; ux0-=need/2; ux1+=need/2; }
     else { const need=cw/AR-ch; uy0-=need/2; uy1+=need/2; }
     const cx0=Math.max(0,Math.floor(ux0)), cy0=Math.max(0,Math.floor(uy0));
@@ -937,6 +937,7 @@ async function planPageData(u){
     return {data:cv.toDataURL('image/png'), w:cv.width, h:cv.height, floor:meta.floor, bld:NORTH_BLD[u.b]||u.b};
   }catch(e){ return null; }
 }
+function flOf(f){ const a=String(f).split(' / ')[0].trim(); return /basement/i.test(a)? a : a+' floor'; }
 function drawPlanPage(doc,W,H,u,d){
   const RED='#91292A',INK='#2B1B1B',MUT='#7A6B62';
   doc.setFillColor('#F3ECE3'); doc.rect(0,0,W,H,'F');
@@ -948,7 +949,7 @@ function drawPlanPage(doc,W,H,u,d){
   doc.setTextColor('#FFFFFF'); doc.setFont('helvetica','bold'); doc.setFontSize(13);
   doc.text(String(PROJECTS[u.p]||'9NORTH'),X0+6,MT+17);
   doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor('#FFE5CC');
-  doc.text('Unit location — '+d.bld+' · '+String(d.floor).split(' / ')[0]+' floor',X0+6,MT+25);
+  doc.text('Unit location — '+d.bld+' · '+flOf(d.floor),X0+6,MT+25);
   const maxW=W-36, maxH=H-MT-HB-44;
   const ar=d.w/Math.max(1,d.h);
   let iw=maxW, ih=iw/ar;
@@ -958,7 +959,7 @@ function drawPlanPage(doc,W,H,u,d){
   doc.rect(ix-2,iy-2,iw+4,ih+4,'FD');
   doc.addImage(d.data,'PNG',ix,iy,iw,ih);
   doc.setTextColor(INK); doc.setFont('helvetica','bold'); doc.setFontSize(11);
-  doc.text('Unit '+u.code+' — '+d.bld+' · '+String(d.floor).split(' / ')[0],ix,iy+ih+8);
+  doc.text('Unit '+u.code+' — '+d.bld+' · '+flOf(d.floor),ix,iy+ih+8);
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(MUT);
   doc.text('The marked area shows the unit on the floor plan. Plan not to scale.',ix,iy+ih+14);
 }
