@@ -1061,9 +1061,14 @@ async function generateDoc(){
   try{ await document.fonts.load('600 16px "Readex Pro"'); await document.fonts.load('500 16px "Readex Pro"'); await document.fonts.ready; }catch(e){}
   const {jsPDF}=window.jspdf, W=420, H=297, s=schedule(), u=cur();
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
-  CONFIG.SALES_KIT_PAGES.forEach(img=>{ doc.addImage(img,'JPEG',0,0,W,H); doc.addPage('a3','landscape'); });
+  (CONFIG.SALES_KIT_PAGES||[]).forEach(img=>{ doc.addImage(img,'JPEG',0,0,W,H); doc.addPage('a3','landscape'); });
   const pp=await planPageData(u);
-  if(pp&&pp.portrait){ doc.addPage('a3','portrait'); drawPlanPage(doc,297,420,u,pp); doc.addPage('a3','landscape'); }
+  if(pp&&pp.portrait){
+    const blank=doc.getNumberOfPages();
+    doc.addPage('a3','portrait'); drawPlanPage(doc,297,420,u,pp);
+    doc.deletePage(blank);
+    doc.addPage('a3','landscape');
+  }
   else if(pp){ drawPlanPage(doc,W,H,u,pp); doc.addPage('a3','landscape'); }
   drawPaymentPage(doc,W,H,s,u);
   const us=CMP.map(findUnit).filter(Boolean);
