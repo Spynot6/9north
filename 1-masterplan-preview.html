@@ -553,7 +553,7 @@ window.__afterShowImageReady=function(){
  const attempt=()=>{
   if(splitOpen||selectedZone!==n||!canvas.classList.contains('is-closeup')||scene.classList.contains('is-playing'))return;
   if(flying){if(++tries<30)setTimeout(attempt,120);return}
-  openSplit(n);
+  /* floor list removed from the close-up: nothing to open here */
  };
  setTimeout(attempt,reducedMotion()?0:330);
 };
