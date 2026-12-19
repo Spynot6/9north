@@ -344,7 +344,7 @@ const pct = p => (p*100).toFixed(3).replace(/\.?0+$/,'') + '%';
 const dstr = d => String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 function addMonths(d,m){ const x=new Date(d), day=x.getDate(); x.setDate(1); x.setMonth(x.getMonth()+m); const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate(); x.setDate(Math.min(day,last)); return x; }
 function toast(m,ms){ const t=$('toast'); t.textContent=m; t.style.opacity=1; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity=0,ms||3500); }
-$('offerLine').textContent = 'Proposal no.: '+OFFER_NO+' · Issue date: '+dstr(ISSUED)+' · Valid until: '+EXPIRES.toLocaleString('ar-EG',{timeZone:'Africa/Cairo'});
+$('offerLine').textContent = 'Proposal no.: '+OFFER_NO+' · Issue date: '+dstr(ISSUED)+' · Valid until: '+EXPIRES.toLocaleString('en-GB',{timeZone:'Africa/Cairo'});
 
 /* ============ Loading units: live from the sheet, with the saved copy as fallback ============ */
 const num = v => { const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; };
@@ -428,7 +428,7 @@ function setUnits(list){ UNITS=list; keepSelection(fillProjects); CMP=CMP.filter
 function syncLabel(){
   let t=''; try{ t=localStorage.getItem('nd_time'); }catch(e){}
   const tm=t?new Date(t):null;
-  return tm?tm.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' '+tm.toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'}):'';
+  return tm?tm.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' '+tm.toLocaleDateString('en-GB',{day:'numeric',month:'numeric'}):'';
 }
 async function loadUnits(manual){
   if(!UNITS.length){
