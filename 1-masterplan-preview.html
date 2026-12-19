@@ -273,6 +273,8 @@ document.getElementById('reset').onclick=()=>{setZoom(1);viewport.scrollTo(0,0)}
 const invHover=document.getElementById('invHover'),invCloseup=document.getElementById('invCloseup'),paperVeil=document.getElementById('paperVeil'),paperTitle=document.getElementById('paperTitle'),paperSub=document.getElementById('paperSub'),paperClose=document.getElementById('paperClose');
 let invHoverZone=null,invHideTimer=null;let swTimer=null,swPending=null;
 function invAvailable(n){return Number.isInteger(n)&&n>=1&&n<=9}
+/* أرقام الماستر بلان ← مبنى الشيت (A = مكاتب وعيادات، B = تجاري، C = فندقي، BS = سكاي لايت) */
+const SHEET_BLD={1:'C',2:'C',3:'C',4:'A',5:'A',6:'A',7:'B',8:'B',9:'B',10:'BS'};
 function positionInvHover(n){const p=MARKER_POS[n];if(!p)return;const cr=canvas.getBoundingClientRect(),sr=scene.getBoundingClientRect();const x=cr.left+cr.width*p[0]/100-sr.left,y=cr.top+cr.height*p[1]/100-sr.top;invHover.style.left=Math.min(Math.max(x,60),sr.width-60)+'px';invHover.style.top=Math.min(Math.max(y-17,8),sr.height-52)+'px'}
 function showInvHover(n,x,y){if(window.__pt==='touch')return;if(typeof planOpen!=='undefined'&&planOpen)return;if(!invAvailable(n)||canvas.classList.contains('is-closeup')||flying||!paperVeil.hidden)return;clearTimeout(invHideTimer);if(!invHover.hidden&&invHoverZone!==null&&invHoverZone!==n){if(swPending!==n){clearTimeout(swTimer);swPending=n;swTimer=setTimeout(function(){swPending=null;invHoverZone=n;positionInvHover(n);invHover.hidden=false},450)}return}clearTimeout(swTimer);swPending=null;if(invHover.hidden||invHoverZone!==n)positionInvHover(n);invHoverZone=n;invHover.hidden=false}
 function hideInvHoverSoon(){clearTimeout(invHideTimer);clearTimeout(swTimer);swPending=null;invHideTimer=setTimeout(()=>{invHover.hidden=true;invHoverZone=null},600)}
@@ -283,7 +285,7 @@ if(true){
  invHover.addEventListener('mouseleave',hideInvHoverSoon);
 }
 function syncInvCloseup(){const show=invAvailable(selectedZone)&&!flying;invCloseup.hidden=!show}
-function openPaper(n){if(!invAvailable(n))return;location.href='./?v=5&building='+encodeURIComponent(n);return;paperTitle.textContent='مبنى '+n;paperSub.textContent=(ZONE_LABELS[n]||'')+' · الوحدات المتاحة';paperVeil.hidden=false;invHover.hidden=true;paperClose.focus()}
+function openPaper(n){if(!invAvailable(n))return;location.href='./?v=6&building='+encodeURIComponent(SHEET_BLD[n]||n);return;paperTitle.textContent='مبنى '+n;paperSub.textContent=(ZONE_LABELS[n]||'')+' · الوحدات المتاحة';paperVeil.hidden=false;invHover.hidden=true;paperClose.focus()}
 function closePaper(){paperVeil.hidden=true}
 invHover.addEventListener('click',()=>openPaper(invHoverZone));
 invCloseup.addEventListener('click',()=>openPaper(selectedZone));
@@ -563,3 +565,4 @@ document.addEventListener('keydown',e=>{
  if(splitOpen){e.stopPropagation();e.preventDefault();closeSplit()}
 },true);
 </script></body></html>
+
