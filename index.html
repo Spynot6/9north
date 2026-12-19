@@ -948,7 +948,7 @@ function drawPlanPage(doc,W,H,u,d){
   doc.setTextColor('#FFFFFF'); doc.setFont('helvetica','bold'); doc.setFontSize(13);
   doc.text(String(PROJECTS[u.p]||'9NORTH'),X0+6,MT+17);
   doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor('#FFE5CC');
-  doc.text('Unit location — '+d.bld+' · '+d.floor+' floor',X0+6,MT+25);
+  doc.text('Unit location — '+d.bld+' · '+String(d.floor).split(' / ')[0]+' floor',X0+6,MT+25);
   const maxW=W-36, maxH=H-MT-HB-44;
   const ar=d.w/Math.max(1,d.h);
   let iw=maxW, ih=iw/ar;
@@ -958,9 +958,9 @@ function drawPlanPage(doc,W,H,u,d){
   doc.rect(ix-2,iy-2,iw+4,ih+4,'FD');
   doc.addImage(d.data,'PNG',ix,iy,iw,ih);
   doc.setTextColor(INK); doc.setFont('helvetica','bold'); doc.setFontSize(11);
-  doc.text('Unit '+u.code+' — '+d.bld+' · '+d.floor,ix,iy+ih+8);
+  doc.text('Unit '+u.code+' — '+d.bld+' · '+String(d.floor).split(' / ')[0],ix,iy+ih+8);
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(MUT);
-  doc.text('The shaded area marks the unit on the floor plan. Plan not to scale.',ix,iy+ih+14);
+  doc.text('The marked area shows the unit on the floor plan. Plan not to scale.',ix,iy+ih+14);
 }
 async function generateDoc(){
   await ensureJsPDF();
