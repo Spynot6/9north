@@ -822,13 +822,12 @@ function drawPaymentPage(doc,W,H,s,u){
   const rh=Math.min(8.5,(botY-topY)/(all.length+1)), fs=Math.min(10,rh*2.0);
   const cw=[tw*.36,tw*.20,tw*.28,tw*.16];
   let yy=topY;
-  const line=(arName,vals,fill,color,bold)=>{
+  const line=(name,vals,fill,color,bold)=>{
     doc.setFillColor(fill); doc.setDrawColor(LINE); doc.rect(x0,yy,tw,rh,'FD');
     doc.setTextColor(color); doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(fs);
-    let x=x0;
-    arText(doc,arName,x+tw-4,yy+rh/2+fs*0.09,{pt:fs*0.95,weight:bold?600:500,color:color,align:'right'});
-    vals.forEach((v,i)=>{ const cx=x+tw-cw[0]-cw.slice(1).slice(0,i+1).reduce((a,b)=>a+b,0);
-      if(/[\u0600-\u06ff]/.test(String(v))) arText(doc,v,cx+cw[i+1]-4,yy+rh/2+fs*0.09,{pt:fs*0.95,weight:600,color,align:'right'}); else doc.text(String(v),cx+cw[i+1]-4,yy+rh/2+fs*0.125,{align:'right'}); });
+    doc.text(String(name),x0+4,yy+rh/2+fs*0.32);
+    let cx=x0+cw[0];
+    vals.forEach((v,i)=>{ doc.text(String(v),cx+4,yy+rh/2+fs*0.32); cx+=cw[i+1]; });
     yy+=rh;
   };
   line('Item',['Date','Amount (EGP)','Share'],RED,'#FFFFFF',true);
@@ -854,14 +853,14 @@ function drawComparePage(doc,W,H,us){
   ];
   const lw=52, cw=(TW-lw)/us.length; let y=MT+12, rh=12;
   const cell=(x,w,fill)=>{ doc.setFillColor(fill); doc.setDrawColor(LINE); doc.rect(x,y,w,rh,'FD'); };
-  cell(X0+TW-lw,lw,RED); us.forEach((u,i)=>{ cell(X0+i*cw,cw,RED); arText(doc,u.code,X0+i*cw+cw/2,y+rh/2+3,{pt:11,weight:600,color:'#FFFFFF',align:'center'}); });
+  cell(X0,lw,RED); us.forEach((u,i)=>{ cell(X0+lw+i*cw,cw,RED); arText(doc,u.code,X0+lw+i*cw+cw/2,y+rh/2+3,{pt:11,weight:600,color:'#FFFFFF',align:'center'}); });
   y+=rh;
   rows.forEach((rw,ri)=>{
     const fill=ri%2?'#FBF7F1':'#FFFFFF';
-    cell(X0+TW-lw,lw,fill); arText(doc,rw[0],X0+TW-4,y+rh/2+3,{pt:9,weight:600,color:INK,align:'right'});
-    us.forEach((u,i)=>{ cell(X0+i*cw,cw,fill);
-      if(rw[2]) arText(doc,rw[1](u),X0+i*cw+cw/2,y+rh/2+3,{pt:9,color:INK,align:'center'});
-      else { doc.setTextColor(INK); doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(String(rw[1](u)),X0+i*cw+cw/2,y+rh/2+3.5,{align:'center'}); }
+    cell(X0,lw,fill); doc.setTextColor(INK); doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text(String(rw[0]),X0+4,y+rh/2+3);
+    us.forEach((u,i)=>{ cell(X0+lw+i*cw,cw,fill);
+      if(rw[2]) arText(doc,rw[1](u),X0+lw+i*cw+cw/2,y+rh/2+3,{pt:9,color:INK,align:'center'});
+      else { doc.setTextColor(INK); doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(String(rw[1](u)),X0+lw+i*cw+cw/2,y+rh/2+3.5,{align:'center'}); }
     });
     y+=rh;
   });
