@@ -546,7 +546,7 @@ function renderPlan(){
     const px=(pu.cx-pu.w/2-meta.ox)*sc, py=(pu.cy-pu.h/2-meta.oy)*sc;
     const pw=pu.w*sc, ph=pu.h*sc;
     const st=`left:${Math.max(0,px/meta.w*100).toFixed(3)}%;top:${Math.max(0,py/meta.h*100).toFixed(3)}%;width:${(pw/meta.w*100).toFixed(3)}%;height:${(ph/meta.h*100).toFixed(3)}%`;
-    return `<div class="pbox${c===sel?' on':''}" data-c="${c}" style="${st}" title="${c} — ${unitArea(u)} م²"></div>`;
+    return `<div class="pbox${c===sel?' on':''}" data-c="${c}" style="${st}" title="${c} — ${u.typ} — ${unitArea(u)} م²"></div>`;
   }).join('');
   wrap.innerHTML=`<img src="${meta.img}" alt="مخطط ${meta.floor} — ${NORTH_BLD[b]||b}">`+boxes;
   wrap.querySelectorAll('.pbox').forEach(el=>el.addEventListener('click',()=>{
@@ -558,7 +558,7 @@ function renderPlan(){
     toast('اتختارت الوحدة '+c);
   }));
   const n=wrap.querySelectorAll('.pbox').length;
-  note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} وحدة متاحة على الدور ده</span><a href="${meta.img}" target="_blank" rel="noopener">تكبير المخطط</a>`;
+  note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} وحدة متاحة على الدور ده${meta.extra?' · '+meta.extra:''}</span><a href="${meta.img}" target="_blank" rel="noopener">تكبير المخطط</a>`;
 }
 
 /* ============ البحث العكسي ============ */
