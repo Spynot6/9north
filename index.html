@@ -108,16 +108,22 @@ tr.tot td{background:var(--red);color:#fff;font-weight:600}
 .planTabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .planTabs button{padding:8px 15px;border:1.5px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;min-height:38px}
 .planTabs button.on{background:var(--red);color:#fff;border-color:var(--red)}
-.planWrap{position:relative;border:1px solid var(--line);border-radius:10px;background:#fff;line-height:0}
-.planWrap img{width:100%;height:auto;display:block;border-radius:9px}
-.pbox{position:absolute;box-sizing:border-box;border:1.5px solid rgba(145,41,42,.6);background:rgba(184,134,59,.18);border-radius:3px;cursor:pointer;transition:.15s}
-.pbox:hover{background:rgba(184,134,59,.45);border-color:var(--red);box-shadow:0 0 0 2px rgba(145,41,42,.3)}
-.pbox.on{background:rgba(145,41,42,.55);border-color:var(--red);box-shadow:0 0 0 2px rgba(145,41,42,.45)}
-.pbox:after{content:attr(data-c);position:absolute;top:100%;right:0;margin-top:3px;background:var(--ink);color:#fff;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;z-index:5;font-family:'Readex Pro',sans-serif}
+.planBox{position:relative}
+.planWrap{position:relative;height:clamp(420px,68vh,700px);border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:grab;touch-action:pan-y}
+.planWrap.dragging{cursor:grabbing}
+.planStage{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;line-height:0}
+.planStage img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pbox{position:absolute;box-sizing:border-box;border:1px solid transparent;background:transparent;border-radius:3px;cursor:pointer}
+.pbox:hover{border:var(--pbw,1.5px) dashed rgba(145,41,42,.6)}
+.pbox.on{border:var(--pbw,2.5px) solid var(--red);background:rgba(145,41,42,.07)}
+.pbox:after{content:attr(data-c);position:absolute;top:100%;right:0;margin-top:4px;background:var(--ink);color:#fff;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;z-index:5;font-family:'Readex Pro',sans-serif;transform:scale(var(--psc,1));transform-origin:top right}
 .pbox:hover:after,.pbox.on:after{opacity:1}
+.planTools{position:absolute;top:10px;left:10px;z-index:6;display:flex;gap:6px;flex-direction:column}
+.planTools button{width:36px;height:36px;border:1px solid var(--line);background:#fffffff2;color:var(--ink);border-radius:8px;font:inherit;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #00000012}
+.planTools button.fit{font-size:11px;font-weight:700}
+.planTools button:hover{background:#fff;border-color:var(--red);color:var(--red)}
 .planNote{font-size:12.5px;color:var(--mut);margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.planNote a{color:var(--red);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(145,41,42,.35);padding-bottom:1px}
-.planNote a:hover{border-bottom-color:var(--red)}
+.planHint{font-size:11.5px;opacity:.72}
 .planBand{max-width:1180px;margin:0 auto 34px;padding:0 22px}
 @media(max-width:520px){.planBand{padding:0 12px;margin-bottom:26px}}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--red2);color:#fff;padding:11px 18px;border-radius:9px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:88%;text-align:center}
@@ -272,7 +278,14 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   <div class="card" id="planCard">
     <h2>الفلور بلان</h2>
     <div class="planTabs" id="planTabs"></div>
-    <div class="planWrap" id="planWrap"><div class="empty">اختار المبنى عشان يظهر المخطط.</div></div>
+    <div class="planBox">
+      <div class="planTools" id="planTools" style="display:none">
+        <button type="button" id="planIn" aria-label="تكبير">+</button>
+        <button type="button" id="planOut" aria-label="تصغير">&minus;</button>
+        <button type="button" id="planFit" class="fit" aria-label="ملاءمة الشاشة">ملاءمة</button>
+      </div>
+      <div class="planWrap" id="planWrap"><div class="empty">اختار المبنى عشان يظهر المخطط.</div></div>
+    </div>
     <div class="planNote" id="planNote"></div>
   </div>
 </div>
@@ -517,6 +530,7 @@ function showUnit(){
 
 /* ============ الفلور بلان ============ */
 let PLAN_FLOOR=null;
+const PLAN_ST={key:null,w:0,h:0,fit:1,zoom:1,tx:0,ty:0};
 function bldOfView(v){ for(const k in NORTH_BLD){ if(NORTH_BLD[k]===v) return k; } return ''; }
 function planViewKey(b,floor){
   const u=UNITS.find(x=>x.b===b&&x.level===floor&&PLAN_UNITS[x.code]);
@@ -524,21 +538,116 @@ function planViewKey(b,floor){
   const k=PLAN_UNITS[u.code].p+'-'+b;
   return PLAN_PAGES[k]?k:null;
 }
+function planApply(){
+  const st=document.getElementById('planStage'), wrap=$('planWrap');
+  if(!st||!wrap) return;
+  const s=PLAN_ST.fit*PLAN_ST.zoom;
+  st.style.transform='translate('+PLAN_ST.tx+'px,'+PLAN_ST.ty+'px) scale('+s+')';
+  st.style.setProperty('--pbw',(2.2/Math.max(s,0.001)).toFixed(2)+'px');
+  st.style.setProperty('--psc',(1/Math.max(s,0.001)).toFixed(4));
+  wrap.style.touchAction = PLAN_ST.zoom>1.001 ? 'none' : 'pan-y';
+  wrap.classList.toggle('zoomed', PLAN_ST.zoom>1.001);
+}
+function planClamp(){
+  const wrap=$('planWrap'); if(!wrap) return;
+  const W=wrap.clientWidth, H=wrap.clientHeight;
+  const iw=PLAN_ST.w*PLAN_ST.fit*PLAN_ST.zoom, ih=PLAN_ST.h*PLAN_ST.fit*PLAN_ST.zoom;
+  PLAN_ST.tx = iw<=W ? (W-iw)/2 : Math.min(0, Math.max(W-iw, PLAN_ST.tx));
+  PLAN_ST.ty = ih<=H ? (H-ih)/2 : Math.min(0, Math.max(H-ih, PLAN_ST.ty));
+}
+function planFitView(){
+  const wrap=$('planWrap'); if(!wrap||!PLAN_ST.w) return;
+  const W=wrap.clientWidth, H=wrap.clientHeight;
+  PLAN_ST.fit=Math.min(W/PLAN_ST.w, H/PLAN_ST.h)||1;
+  PLAN_ST.zoom=1; planClamp(); planApply();
+}
+function planZoomAt(f, cx, cy){
+  const wrap=$('planWrap'); if(!wrap||!PLAN_ST.w) return;
+  const r=wrap.getBoundingClientRect(), px=cx-r.left, py=cy-r.top;
+  const oldS=PLAN_ST.fit*PLAN_ST.zoom;
+  const z=Math.min(8, Math.max(1, PLAN_ST.zoom*f));
+  const newS=PLAN_ST.fit*z;
+  PLAN_ST.tx=px-(px-PLAN_ST.tx)*(newS/oldS);
+  PLAN_ST.ty=py-(py-PLAN_ST.ty)*(newS/oldS);
+  PLAN_ST.zoom=z;
+  planClamp(); planApply();
+}
+function planZoomCenter(f){
+  const wrap=$('planWrap'); if(!wrap) return;
+  const r=wrap.getBoundingClientRect();
+  planZoomAt(f, r.left+r.width/2, r.top+r.height/2);
+}
+/* سحب وزوم بالماوس وبالإصبع */
+(function(){
+  let ptrs=new Map(), drag=null, pinch=null, moved=false;
+  function dist(){ const a=[...ptrs.values()]; return Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); }
+  function mid(){ const a=[...ptrs.values()]; return {x:(a[0].x+a[1].x)/2, y:(a[0].y+a[1].y)/2}; }
+  const wrap=$('planWrap');
+  if(!wrap) return;
+  wrap.addEventListener('wheel', e=>{ if(!PLAN_ST.w) return; e.preventDefault(); planZoomAt(Math.exp(-e.deltaY*0.0018), e.clientX, e.clientY); }, {passive:false});
+  wrap.addEventListener('pointerdown', e=>{
+    if(!PLAN_ST.w) return;
+    if(e.target.closest && e.target.closest('.planTools')) return;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===1){
+      drag={x:e.clientX,y:e.clientY,tx:PLAN_ST.tx,ty:PLAN_ST.ty}; moved=false;
+      if(e.pointerType==='mouse') wrap.classList.add('dragging');
+    } else if(ptrs.size===2){
+      pinch={d:dist()}; drag=null;
+    }
+  });
+  wrap.addEventListener('pointermove', e=>{
+    if(!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch && ptrs.size===2){
+      const d=dist(), m=mid();
+      if(pinch.d>10 && d>10){ planZoomAt(d/pinch.d, m.x, m.y); pinch.d=d; }
+      moved=true; return;
+    }
+    if(drag && ptrs.size===1){
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if(Math.abs(dx)>4||Math.abs(dy)>4){
+        moved=true;
+        /* القبض على المؤشر بيبدأ مع السحب بس، عشان الكليك على الوحدة يفضل شغال */
+        try{ if(!wrap.hasPointerCapture(e.pointerId)) wrap.setPointerCapture(e.pointerId); }catch(_){}
+      }
+      if(e.pointerType==='touch' && PLAN_ST.zoom<=1.001) return; /* في وضع الملاءمة الصفحة تتزحلق عادي */
+      if(!moved) return;
+      PLAN_ST.tx=drag.tx+dx; PLAN_ST.ty=drag.ty+dy;
+      planClamp(); planApply();
+    }
+  });
+  function up(e){
+    ptrs.delete(e.pointerId);
+    try{ if(wrap.hasPointerCapture(e.pointerId)) wrap.releasePointerCapture(e.pointerId); }catch(_){}
+    if(ptrs.size<2) pinch=null;
+    if(ptrs.size===0){ drag=null; wrap.classList.remove('dragging'); }
+  }
+  wrap.addEventListener('pointerup', up);
+  wrap.addEventListener('pointercancel', up);
+  wrap.addEventListener('click', e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved=false; } }, true);
+  const bin=$('planIn'), bout=$('planOut'), bfit=$('planFit');
+  if(bin) bin.addEventListener('click', ()=>planZoomCenter(1.6));
+  if(bout) bout.addEventListener('click', ()=>planZoomCenter(1/1.6));
+  if(bfit) bfit.addEventListener('click', planFitView);
+  window.addEventListener('resize', ()=>{ if(PLAN_ST.key) planFitView(); });
+})();
 function renderPlan(){
-  const wrap=$('planWrap'), tabs=$('planTabs'), note=$('planNote');
+  const wrap=$('planWrap'), tabs=$('planTabs'), note=$('planNote'), tools=$('planTools');
   if(!wrap||typeof PLAN_UNITS==='undefined') return;
   const b=bldOfView($('view').value);
   const floors=b?[...new Set(UNITS.filter(u=>u.b===b&&PLAN_UNITS[u.code]).map(u=>u.level))].sort((x,y)=>floorRank(x)-floorRank(y)):[];
   if(!floors.length){
-    tabs.innerHTML=''; note.innerHTML='';
+    tabs.innerHTML=''; note.innerHTML=''; if(tools) tools.style.display='none';
     wrap.innerHTML='<div class="empty">اختار المبنى عشان يظهر المخطط.</div>';
+    PLAN_ST.key=null; PLAN_ST.w=0; PLAN_ST.h=0;
     return;
   }
   const lvl=$('level').value;
   let f=floors.indexOf(lvl)>=0?lvl:(PLAN_FLOOR&&floors.indexOf(PLAN_FLOOR)>=0?PLAN_FLOOR:floors[0]);
   PLAN_FLOOR=f;
   const key=planViewKey(b,f), meta=key?PLAN_PAGES[key]:null;
-  if(!meta){ wrap.innerHTML='<div class="empty">مفيش مخطط للدور ده.</div>'; note.innerHTML=''; tabs.innerHTML=''; return; }
+  if(!meta){ wrap.innerHTML='<div class="empty">مفيش مخطط للدور ده.</div>'; note.innerHTML=''; tabs.innerHTML=''; if(tools) tools.style.display='none'; return; }
   tabs.innerHTML=floors.map(x=>`<button type="button" class="${x===f?'on':''}" data-l="${x}">${x}</button>`).join('');
   tabs.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
     $('level').value=btn.dataset.l; fillCodes(); PLAN_FLOOR=null; renderPlan();
@@ -549,11 +658,14 @@ function renderPlan(){
   }).map(c=>{
     const pu=PLAN_UNITS[c], u=findUnit(c);
     const px=(pu.cx-pu.w/2-meta.ox)*sc, py=(pu.cy-pu.h/2-meta.oy)*sc;
-    const pw=pu.w*sc, ph=pu.h*sc;
-    const st=`left:${Math.max(0,px/meta.w*100).toFixed(3)}%;top:${Math.max(0,py/meta.h*100).toFixed(3)}%;width:${(pw/meta.w*100).toFixed(3)}%;height:${(ph/meta.h*100).toFixed(3)}%`;
+    const st=`left:${Math.max(0,px/meta.w*100).toFixed(3)}%;top:${Math.max(0,py/meta.h*100).toFixed(3)}%;width:${(pu.w*sc/meta.w*100).toFixed(3)}%;height:${(pu.h*sc/meta.h*100).toFixed(3)}%`;
     return `<div class="pbox${c===sel?' on':''}" data-c="${c}" style="${st}" title="${c} — ${u.typ} — ${unitArea(u)} م²"></div>`;
   }).join('');
-  wrap.innerHTML=`<img src="${meta.img}" alt="مخطط ${meta.floor} — ${NORTH_BLD[b]||b}">`+boxes;
+  wrap.innerHTML=`<div class="planStage" id="planStage" style="width:${meta.w}px;height:${meta.h}px"><img src="${meta.img}" alt="مخطط ${meta.floor} — ${NORTH_BLD[b]||b}">${boxes}</div>`;
+  if(tools) tools.style.display='flex';
+  const isNew=PLAN_ST.key!==key;
+  if(isNew||!PLAN_ST.w){ PLAN_ST.key=key; PLAN_ST.w=meta.w; PLAN_ST.h=meta.h; planFitView(); }
+  else { planClamp(); planApply(); }
   wrap.querySelectorAll('.pbox').forEach(el=>el.addEventListener('click',()=>{
     const c=el.dataset.c, u=findUnit(c);
     $('project').value='north'; fillModels();
@@ -563,7 +675,7 @@ function renderPlan(){
     toast('اتختارت الوحدة '+c);
   }));
   const n=wrap.querySelectorAll('.pbox').length;
-  note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} وحدة متاحة على الدور ده${meta.extra?' · '+meta.extra:''}</span><a href="${meta.img}" target="_blank" rel="noopener">تكبير المخطط</a>`;
+  note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} وحدة متاحة على الدور ده${meta.extra?' · '+meta.extra:''}</span><span class="planHint">زوّم بعجلة الماوس أو بإصبعين · اسحب للتحريك</span>`;
 }
 
 /* ============ البحث العكسي ============ */
