@@ -902,9 +902,26 @@ async function planPageData(u){
     const AR=1.4, cw=ux1-ux0, ch=uy1-uy0;
     if(cw/ch < AR){ const need=ch*AR-cw; ux0-=need/2; ux1+=need/2; }
     else { const need=cw/AR-ch; uy0-=need/2; uy1+=need/2; }
-    const cx0=Math.max(0,Math.floor(ux0)), cy0=Math.max(0,Math.floor(uy0));
-    const cx1=Math.min(meta.w,Math.ceil(ux1)), cy1=Math.min(meta.h,Math.ceil(uy1));
+    let cx0=Math.max(0,Math.floor(ux0)), cy0=Math.max(0,Math.floor(uy0));
+    let cx1=Math.min(meta.w,Math.ceil(ux1)), cy1=Math.min(meta.h,Math.ceil(uy1));
     const img=await loadImgSrc(meta.img);
+    try{
+      const tsc=0.25, tc=document.createElement('canvas');
+      tc.width=Math.max(1,Math.round((cx1-cx0)*tsc)); tc.height=Math.max(1,Math.round((cy1-cy0)*tsc));
+      const tg=tc.getContext('2d');
+      tg.fillStyle='#ffffff'; tg.fillRect(0,0,tc.width,tc.height);
+      tg.drawImage(img,cx0,cy0,cx1-cx0,cy1-cy0,0,0,tc.width,tc.height);
+      const td=tg.getImageData(0,0,tc.width,tc.height).data;
+      let tx0=tc.width,ty0=tc.height,tx1=0,ty1=0,got=false;
+      for(let yy=0;yy<tc.height;yy++){ for(let xx=0;xx<tc.width;xx++){ const i4=(yy*tc.width+xx)*4;
+        if(td[i4]<247||td[i4+1]<247||td[i4+2]<247){ got=true; if(xx<tx0)tx0=xx; if(xx>tx1)tx1=xx; if(yy<ty0)ty0=yy; if(yy>ty1)ty1=yy; } } }
+      if(got){
+        const m=2.5/tsc;
+        const nx0=Math.max(cx0, Math.floor(cx0+tx0/tsc-m)), ny0=Math.max(cy0, Math.floor(cy0+ty0/tsc-m));
+        const nx1=Math.min(cx1, Math.ceil(cx0+(tx1+1)/tsc+m)), ny1=Math.min(cy1, Math.ceil(cy0+(ty1+1)/tsc+m));
+        if(nx1-nx0>60 && ny1-ny0>60){ cx0=nx0; cy0=ny0; cx1=nx1; cy1=ny1; }
+      }
+    }catch(e){}
     const k=Math.min(2.5, 2200/Math.max(1,cx1-cx0));
     const cv=document.createElement('canvas');
     cv.width=Math.round((cx1-cx0)*k); cv.height=Math.round((cy1-cy0)*k);
@@ -924,8 +941,9 @@ async function planPageData(u){
       g.lineWidth=Math.max(2,1.8*k); g.strokeStyle='#91292A';
       g.strokeRect(a[0],a[1],b2[0]-a[0],b2[1]-a[1]); g.restore();
     }
-    const lx=poly? poly.reduce(function(a,q){return a+q[0]},0)/poly.length : (bx0+bx1)/2;
-    const ly=poly? poly.reduce(function(a,q){return a+q[1]},0)/poly.length : (by0+by1)/2;
+    let lx=poly? poly.reduce(function(a,q){return a+q[0]},0)/poly.length : (bx0+bx1)/2;
+    let ly=poly? poly.reduce(function(a,q){return a+q[1]},0)/poly.length : (by0+by1)/2;
+    if(poly){ const ysv=poly.map(function(q){return q[1]}); const y0p=Math.min.apply(null,ysv), y1p=Math.max.apply(null,ysv); ly=y0p+(y1p-y0p)*0.74; }
     const lp=toC([lx,ly]);
     const fs=Math.round(Math.min(26, 13*Math.min(k,1.6)));
     g.font='600 '+fs+'px Helvetica,Arial,sans-serif';
