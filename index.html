@@ -894,8 +894,9 @@ async function planPageData(u){
       bx0=Math.min.apply(null,poly.map(function(q){return q[0]})); bx1=Math.max.apply(null,poly.map(function(q){return q[0]}));
       by0=Math.min.apply(null,poly.map(function(q){return q[1]})); by1=Math.max.apply(null,poly.map(function(q){return q[1]}));
     } else {
-      bx0=(pu.cx-pu.w/2-ox)*sc; bx1=(pu.cx+pu.w/2-ox)*sc;
-      by0=(pu.cy-pu.h/2-oy)*sc; by1=(pu.cy+pu.h/2-oy)*sc;
+      const side=10*Math.sqrt(Math.max(20, unitArea(u)||60));
+      bx0=(pu.cx-side/2-ox)*sc; bx1=(pu.cx+side/2-ox)*sc;
+      by0=(pu.cy-side/2-oy)*sc; by1=(pu.cy+side/2-oy)*sc;
     }
     const pad=Math.max(bx1-bx0,by1-by0)*0.12+30;
     let ux0=bx0-pad, uy0=by0-pad, ux1=bx1+pad, uy1=by1+pad;
@@ -918,6 +919,11 @@ async function planPageData(u){
       g.closePath();
       g.fillStyle='rgba(145,41,42,0.30)'; g.fill();
       g.lineWidth=Math.max(2.5,2*k); g.strokeStyle='#91292A'; g.stroke();
+    } else {
+      const a=toC([bx0,by0]), b2=toC([bx1,by1]);
+      g.save(); g.setLineDash([8*k/1.5,6*k/1.5]);
+      g.lineWidth=Math.max(2,1.8*k); g.strokeStyle='#91292A';
+      g.strokeRect(a[0],a[1],b2[0]-a[0],b2[1]-a[1]); g.restore();
     }
     const lx=poly? poly.reduce(function(a,q){return a+q[0]},0)/poly.length : (bx0+bx1)/2;
     const ly=poly? poly.reduce(function(a,q){return a+q[1]},0)/poly.length : (by0+by1)/2;
