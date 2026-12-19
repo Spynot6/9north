@@ -185,8 +185,58 @@ h2.sec{border-top:1px solid #e3c9b1;padding-top:25px;margin:28px 0 6px;font-size
 
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline-color:#91292a}.sync button:focus-visible{outline-color:#f7e2c7}
 </style>
+<style id="pwGateCss">
+html:not(.pw-ok){background:#F3ECE3}
+html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
+#pwGate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#91292A;padding:20px;font-family:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;direction:ltr;text-align:left}
+#pwGate .pwcard{background:#F3ECE3;border-radius:14px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+#pwGate .pwbrand{font-size:11.5px;letter-spacing:.18em;color:#91292A;font-weight:700;margin-bottom:14px}
+#pwGate .pwbrand span{color:#7A6B62;font-weight:500;letter-spacing:.14em}
+#pwGate h1{font-size:20px;line-height:1.3;margin:0 0 6px;color:#2B1B1B;font-weight:600}
+#pwGate p.pwsub{font-size:13.5px;line-height:1.5;color:#7A6B62;margin:0 0 18px}
+#pwGate input{width:100%;box-sizing:border-box;font-size:16px;padding:13px 14px;border:1px solid #D9C7B4;border-radius:9px;background:#fff;color:#2B1B1B;outline:none}
+#pwGate input:focus{border-color:#91292A;box-shadow:0 0 0 3px rgba(145,41,42,.14)}
+#pwGate button{width:100%;margin-top:12px;font-size:15.5px;font-weight:600;padding:13px 14px;border:0;border-radius:9px;background:#91292A;color:#F7E2C7;cursor:pointer}
+#pwGate button:active{background:#7A2223}
+#pwGate .pwerr{display:none;margin:12px 0 0;font-size:13px;color:#91292A;font-weight:600}
+#pwGate.bad .pwerr{display:block}
+#pwGate.bad input{border-color:#91292A}
+@media (max-width:420px){#pwGate{padding:14px}#pwGate .pwcard{padding:22px 18px}#pwGate h1{font-size:18px}#pwGate p.pwsub{margin-bottom:14px}}
+</style>
+<script>try{if(localStorage.getItem('northGate')==='1'){document.documentElement.className+=' pw-ok';}}catch(e){}</script>
 </head>
-<body>
+<body><div id="pwGate" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+  <form class="pwcard" id="pwForm" novalidate>
+    <div class="pwbrand">NAJDAR <span>DEVELOPMENTS</span></div>
+    <h1 id="pwTitle">9NORTH &mdash; Golden Square</h1>
+    <p class="pwsub">This site is private. Enter the password to continue.</p>
+    <input id="pwInput" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button type="submit">Enter</button>
+    <p class="pwerr" id="pwErr" role="alert">Wrong password. Try again.</p>
+  </form>
+</div>
+<script>
+(function(){
+  var PW='Ahmedfathyspynot66';
+  var G=document.getElementById('pwGate');
+  if(!G) return;
+  if(document.documentElement.className.indexOf('pw-ok')>-1){ G.parentNode.removeChild(G); return; }
+  var f=document.getElementById('pwForm'), i=document.getElementById('pwInput');
+  try{ i.focus(); }catch(e){}
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    if(i.value.trim()===PW){
+      try{ localStorage.setItem('northGate','1'); }catch(e2){}
+      document.documentElement.className+=' pw-ok';
+      if(G.parentNode) G.parentNode.removeChild(G);
+    } else {
+      G.className='bad'; i.value=''; try{ i.focus(); }catch(e3){}
+    }
+  });
+  i.addEventListener('input',function(){ G.className=''; });
+})();
+</script>
+
 <header>
   <div class="brand"><img id="logoImg" alt="Najdar Developments"><span>SALES<br>PORTFOLIO</span></div>
   <div class="sync"><span id="syncTxt">Loading units…</span><button id="refreshBtn" type="button">Refresh</button></div>
