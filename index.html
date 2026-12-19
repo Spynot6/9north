@@ -115,7 +115,9 @@ tr.tot td{background:var(--red);color:#fff;font-weight:600}
 .planStage img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .pbox{position:absolute;box-sizing:border-box;border:1px solid transparent;background:transparent;border-radius:3px;cursor:pointer}
 .pbox:hover{border:var(--pbw,1.5px) dashed rgba(145,41,42,.6)}
-.pbox.on{border:var(--pbw,2.5px) solid var(--red);background:rgba(145,41,42,.07)}
+.pbox.on{border:0;background:transparent}
+.pshape{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+.pshape polygon{fill:rgba(145,41,42,.26);stroke:rgba(145,41,42,.9);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .pbox:after{content:attr(data-c);position:absolute;top:100%;right:0;margin-top:4px;background:var(--ink);color:#fff;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;z-index:5;font-family:'Readex Pro',sans-serif;transform:scale(var(--psc,1));transform-origin:top right}
 .pbox:hover:after,.pbox.on:after{opacity:1}
 .planTools{position:absolute;top:10px;left:10px;z-index:6;display:flex;gap:6px;flex-direction:column}
@@ -661,7 +663,13 @@ function renderPlan(){
     const st=`left:${Math.max(0,px/meta.w*100).toFixed(3)}%;top:${Math.max(0,py/meta.h*100).toFixed(3)}%;width:${(pu.w*sc/meta.w*100).toFixed(3)}%;height:${(pu.h*sc/meta.h*100).toFixed(3)}%`;
     return `<div class="pbox${c===sel?' on':''}" data-c="${c}" style="${st}" title="${c} — ${u.typ} — ${unitArea(u)} م²"></div>`;
   }).join('');
-  wrap.innerHTML=`<div class="planStage" id="planStage" style="width:${meta.w}px;height:${meta.h}px"><img src="${meta.img}" alt="مخطط ${meta.floor} — ${NORTH_BLD[b]||b}">${boxes}</div>`;
+  let shape='';
+  const sh=sel&&typeof PLAN_SHAPES!=='undefined'&&PLAN_SHAPES[sel];
+  if(sh&&sh.p===pageNo){
+    const pts=sh.poly.map(([x,y])=>`${((x-meta.ox)*sc).toFixed(1)},${((y-meta.oy)*sc).toFixed(1)}`).join(' ');
+    shape=`<svg class="pshape" width="${meta.w}" height="${meta.h}" viewBox="0 0 ${meta.w} ${meta.h}"><polygon points="${pts}"/></svg>`;
+  }
+  wrap.innerHTML=`<div class="planStage" id="planStage" style="width:${meta.w}px;height:${meta.h}px"><img src="${meta.img}" alt="مخطط ${meta.floor} — ${NORTH_BLD[b]||b}">${shape}${boxes}</div>`;
   if(tools) tools.style.display='flex';
   const isNew=PLAN_ST.key!==key;
   if(isNew||!PLAN_ST.w){ PLAN_ST.key=key; PLAN_ST.w=meta.w; PLAN_ST.h=meta.h; planFitView(); }
