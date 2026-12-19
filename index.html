@@ -544,7 +544,7 @@ function renderTable(){
     ${d>0?`<div class="fact key"><span>بعد خصم ${pct(d)}</span><b>${fmt(s.P)}</b></div>`:''}
     <div class="fact"><span>المقدم (${Math.round(s.pl.dp*100)}%)</span><b>${fmt(s.P*s.pl.dp)}</b></div>
     <div class="fact key"><span>القسط الربع سنوي</span><b>${fmt(s.P*s.q)}</b></div>
-    ${s.dl?`<div class="fact"><span>دفعة الاستلام (${Math.round(s.dl*100)}%)</span><b>${fmt(s.P*s.dl)}</b></div>`:''}
+    ${s.dl?`<div class="fact"><span>دفعة استلام (${Math.round(s.dl*100)}%)</span><b>${fmt(s.P*s.dl)}</b></div>`:''}
     <div class="fact"><span>المعادل الشهري</span><b>${fmt(s.monthly)}</b></div>
     <div class="fact"><span>الصيانة (10%) — ${dstr(s.mDate)}</span><b>${fmt(s.maint)}</b></div>
     <div class="fact key"><span>الإجمالي شامل الصيانة</span><b>${fmt(s.grand)}</b></div></div>
