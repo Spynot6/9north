@@ -878,12 +878,89 @@ function ensureJsPDF(){
   return _jspdfP;
 }
 if('requestIdleCallback' in window) requestIdleCallback(()=>ensureJsPDF()); else setTimeout(()=>ensureJsPDF(),4000);
+
+/* ============ PDF: unit location on the floor plan ============ */
+function loadImgSrc(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+async function planPageData(u){
+  try{
+    const pu=(typeof PLAN_UNITS!=='undefined')?PLAN_UNITS[u.code]:null; if(!pu) return null;
+    const key=pu.p+'-'+u.b, meta=PLAN_PAGES[key]; if(!meta) return null;
+    const sc=meta.scale, ox=meta.ox, oy=meta.oy;
+    const sh=(typeof PLAN_SHAPES!=='undefined')?PLAN_SHAPES[u.code]:null;
+    let poly=null;
+    if(sh&&sh.p===pu.p) poly=sh.poly.map(function(q){ return [(q[0]-ox)*sc,(q[1]-oy)*sc]; });
+    let bx0,bx1,by0,by1;
+    if(poly){
+      bx0=Math.min.apply(null,poly.map(function(q){return q[0]})); bx1=Math.max.apply(null,poly.map(function(q){return q[0]}));
+      by0=Math.min.apply(null,poly.map(function(q){return q[1]})); by1=Math.max.apply(null,poly.map(function(q){return q[1]}));
+    } else {
+      bx0=(pu.cx-pu.w/2-ox)*sc; bx1=(pu.cx+pu.w/2-ox)*sc;
+      by0=(pu.cy-pu.h/2-oy)*sc; by1=(pu.cy+pu.h/2-oy)*sc;
+    }
+    const pad=Math.max(bx1-bx0,by1-by0)*0.6+80;
+    const cx0=Math.max(0,Math.floor(bx0-pad)), cy0=Math.max(0,Math.floor(by0-pad));
+    const cx1=Math.min(meta.w,Math.ceil(bx1+pad)), cy1=Math.min(meta.h,Math.ceil(by1+pad));
+    const img=await loadImgSrc(meta.img);
+    const k=Math.min(2.5, 2200/Math.max(1,cx1-cx0));
+    const cv=document.createElement('canvas');
+    cv.width=Math.round((cx1-cx0)*k); cv.height=Math.round((cy1-cy0)*k);
+    const g=cv.getContext('2d');
+    g.fillStyle='#ffffff'; g.fillRect(0,0,cv.width,cv.height);
+    g.drawImage(img,cx0,cy0,cx1-cx0,cy1-cy0,0,0,cv.width,cv.height);
+    const toC=function(q){ return [(q[0]-cx0)*k,(q[1]-cy0)*k]; };
+    if(poly){
+      g.beginPath();
+      poly.map(toC).forEach(function(q,i){ if(i) g.lineTo(q[0],q[1]); else g.moveTo(q[0],q[1]); });
+      g.closePath();
+      g.fillStyle='rgba(145,41,42,0.30)'; g.fill();
+      g.lineWidth=Math.max(2.5,2*k); g.strokeStyle='#91292A'; g.stroke();
+    }
+    const lx=poly? poly.reduce(function(a,q){return a+q[0]},0)/poly.length : (bx0+bx1)/2;
+    const ly=poly? poly.reduce(function(a,q){return a+q[1]},0)/poly.length : (by0+by1)/2;
+    const lp=toC([lx,ly]);
+    const fs=Math.round(Math.min(30, 15*Math.min(k,1.8)));
+    g.font='600 '+fs+'px Helvetica,Arial,sans-serif';
+    const tw=g.measureText(u.code).width, pw=tw+fs*1.1, ph=fs*1.7;
+    g.fillStyle='#91292A';
+    g.fillRect(lp[0]-pw/2, lp[1]-ph/2, pw, ph);
+    g.fillStyle='#ffffff'; g.textAlign='center'; g.textBaseline='middle';
+    g.fillText(u.code, lp[0], lp[1]+1);
+    return {data:cv.toDataURL('image/png'), w:cv.width, h:cv.height, floor:meta.floor, bld:NORTH_BLD[u.b]||u.b};
+  }catch(e){ return null; }
+}
+function drawPlanPage(doc,W,H,u,d){
+  const RED='#91292A',INK='#2B1B1B',MUT='#7A6B62';
+  doc.setFillColor('#F3ECE3'); doc.rect(0,0,W,H,'F');
+  const TW=210,X0=(W-TW)/2,MT=12,HB=30;
+  doc.setFillColor(RED); doc.rect(X0,MT,TW,HB,'F');
+  doc.addImage(LOGO,'PNG',X0+TW-34,MT+3,30,30*134/522);
+  doc.setTextColor('#FFE5CC'); doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+  doc.text('Najdar Developments',X0+6,MT+8);
+  doc.setTextColor('#FFFFFF'); doc.setFont('helvetica','bold'); doc.setFontSize(13);
+  doc.text(String(PROJECTS[u.p]||'9NORTH'),X0+6,MT+17);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor('#FFE5CC');
+  doc.text('Unit location — '+d.bld+' · '+d.floor+' floor',X0+6,MT+25);
+  const maxW=W-36, maxH=H-MT-HB-44;
+  const ar=d.w/Math.max(1,d.h);
+  let iw=maxW, ih=iw/ar;
+  if(ih>maxH){ ih=maxH; iw=ih*ar; }
+  const ix=(W-iw)/2, iy=MT+HB+10;
+  doc.setFillColor('#FFFFFF'); doc.setDrawColor('#E3D6C6'); doc.setLineWidth(0.3);
+  doc.rect(ix-2,iy-2,iw+4,ih+4,'FD');
+  doc.addImage(d.data,'PNG',ix,iy,iw,ih);
+  doc.setTextColor(INK); doc.setFont('helvetica','bold'); doc.setFontSize(11);
+  doc.text('Unit '+u.code+' — '+d.bld+' · '+d.floor,ix,iy+ih+8);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(MUT);
+  doc.text('The shaded area marks the unit on the floor plan. Plan not to scale.',ix,iy+ih+14);
+}
 async function generateDoc(){
   await ensureJsPDF();
   try{ await document.fonts.load('600 16px "Readex Pro"'); await document.fonts.load('500 16px "Readex Pro"'); await document.fonts.ready; }catch(e){}
   const {jsPDF}=window.jspdf, W=420, H=297, s=schedule(), u=cur();
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
   CONFIG.SALES_KIT_PAGES.forEach(img=>{ doc.addImage(img,'JPEG',0,0,W,H); doc.addPage('a3','landscape'); });
+  const pp=await planPageData(u);
+  if(pp){ drawPlanPage(doc,W,H,u,pp); doc.addPage('a3','landscape'); }
   drawPaymentPage(doc,W,H,s,u);
   const us=CMP.map(findUnit).filter(Boolean);
   if(us.length>=2){ doc.addPage('a3','landscape'); drawComparePage(doc,W,H,us); }
