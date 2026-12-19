@@ -206,9 +206,12 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
     <h2 class="sec">السداد والعرض</h2>
     <label for="plan">نظام السداد</label>
     <select id="plan">
-      <option value="a">مقدم 0% — أقساط ربع سنوية على 8 سنين</option>
-      <option value="b">مقدم 5% — أقساط ربع سنوية على 9 سنين</option>
-      <option value="c">مقدم 10% — أقساط ربع سنوية على 10 سنين</option>
+      <option value="a">مقدم 0% — أقساط متساوية على 6 سنين</option>
+      <option value="b">مقدم 5% — أقساط متساوية على 7 سنين</option>
+      <option value="c">مقدم 10% — أقساط متساوية على 8 سنين</option>
+      <option value="d">مقدم 15% — أقساط متساوية على 6 سنين</option>
+      <option value="e">مقدم 10% + 10% عند الاستلام — أقساط متساوية على 10 سنين</option>
+      <option value="f">مقدم 20% + 10% عند الاستلام — أقساط متساوية على 12 سنين</option>
     </select>
     <div class="row2">
       <div><label for="disc">خصم إضافي (%)</label><input id="disc" type="number" min="0" max="90" step="0.5" inputmode="decimal" placeholder="0"></div>
@@ -263,10 +266,14 @@ const CONFIG = {
   DELIVERY_MONTHS: 36,
   SALES_KIT_PAGES: [],
 };
+/* خطط السداد الرسمية لـ 9NORTH (من أحمد، 19/12/2026) — أقساط ربع سنوية متساوية */
 const PLANS = {
-  a:{name:'0% DP — 8 Years',  ar:'مقدم 0% — 8 سنين',  dp:0,    n:32},
-  b:{name:'5% DP — 9 Years',  ar:'مقدم 5% — 9 سنين',  dp:.05,  n:36},
-  c:{name:'10% DP — 10 Years',ar:'مقدم 10% — 10 سنين',dp:.10,  n:40},
+  a:{name:'0% DP — 6 Years',                    ar:'مقدم 0% — 6 سنين',                      dp:0,   n:24},
+  b:{name:'5% DP — 7 Years',                    ar:'مقدم 5% — 7 سنين',                      dp:.05, n:28},
+  c:{name:'10% DP — 8 Years',                   ar:'مقدم 10% — 8 سنين',                     dp:.10, n:32},
+  d:{name:'15% DP — 6 Years',                   ar:'مقدم 15% — 6 سنين',                     dp:.15, n:24},
+  e:{name:'10% DP + 10% on delivery — 10 Years',ar:'مقدم 10% + 10% عند الاستلام — 10 سنين', dp:.10, dl:.10, n:40},
+  f:{name:'20% DP + 10% on delivery — 12 Years',ar:'مقدم 20% + 10% عند الاستلام — 12 سنين', dp:.20, dl:.10, n:48},
 };
 const PROJECTS = {north:'9NORTH — Golden Square', halo:'Halo Mall', meray:'Meray 2'};
 /* 9NORTH: أسماء المباني زي ما هي في شيت Availability */
@@ -523,15 +530,19 @@ function doSearch(){
 function scheduleFor(u, planKey, d0, disc){
   const list=u.total, P=list*(1-(disc||0));
   if(P<=0) return null;
-  const pl=PLANS[planKey], rows=[];
-  const q=(1-pl.dp)/pl.n;
+  const pl=PLANS[planKey], rows=[], dl=pl.dl||0;
+  const q=(1-pl.dp-dl)/pl.n;
   if(pl.dp>0) rows.push({kind:'dp',name:'المقدم',en:'Down Payment',date:new Date(d0),amt:P*pl.dp,pct:pl.dp});
+  /* أول قسط بعد 3 شهور من التعاقد — زي حاسبة الشيت */
   for(let i=1;i<=pl.n;i++)
-    rows.push({kind:'in',name:'القسط '+i,en:'Installment '+i,date:addMonths(d0,(pl.dp>0?i:i-1)*3),amt:P*q,pct:q});
+    rows.push({kind:'in',name:'القسط '+i,en:'Installment '+i,date:addMonths(d0,i*3),amt:P*q,pct:q});
+  const deliver=addMonths(d0,CONFIG.DELIVERY_MONTHS);
+  if(dl>0) rows.push({kind:'dl',name:'دفعة الاستلام',en:'Delivery payment',date:new Date(deliver),amt:P*dl,pct:dl});
   const mDate=addMonths(d0,CONFIG.DELIVERY_MONTHS-CONFIG.MAINT_MONTHS_BEFORE);
   const mRow={kind:'mt',name:'الصيانة (10%)',en:'Maintenance (10%)',date:mDate,amt:P*CONFIG.MAINT_PCT,pct:CONFIG.MAINT_PCT};
-  const at=rows.findIndex(r=>r.date>mDate); at<0?rows.push(mRow):rows.splice(at,0,mRow);
-  return {rows,P,list,pl,q,maint:mRow.amt,mDate,deliver:addMonths(d0,CONFIG.DELIVERY_MONTHS),d0,
+  rows.push(mRow);
+  rows.sort((a,b)=>a.date-b.date);
+  return {rows,P,list,pl,q,dl,maint:mRow.amt,mDate,deliver,d0,
     monthly:P*q/3, grand:P+mRow.amt};
 }
 function schedule(){
@@ -547,6 +558,7 @@ function renderTable(){
     ${d>0?`<div class="fact key"><span>بعد خصم ${pct(d)}</span><b>${fmt(s.P)}</b></div>`:''}
     <div class="fact"><span>المقدم (${Math.round(s.pl.dp*100)}%)</span><b>${fmt(s.P*s.pl.dp)}</b></div>
     <div class="fact key"><span>القسط الربع سنوي</span><b>${fmt(s.P*s.q)}</b></div>
+    ${s.dl?`<div class="fact"><span>دفعة الاستلام (${Math.round(s.dl*100)}%)</span><b>${fmt(s.P*s.dl)}</b></div>`:''}
     <div class="fact"><span>المعادل الشهري</span><b>${fmt(s.monthly)}</b></div>
     <div class="fact"><span>الصيانة (10%) — ${dstr(s.mDate)}</span><b>${fmt(s.maint)}</b></div>
     <div class="fact key"><span>الإجمالي شامل الصيانة</span><b>${fmt(s.grand)}</b></div></div>
