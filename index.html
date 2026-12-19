@@ -609,23 +609,14 @@ function arText(doc,str,x,baseY,o){
 function drawPaymentPage(doc,W,H,s,u){
   const INK='#2B1B1B',RED='#91292A',MUT='#7A6B62',LINE='#E3D6C6';
   doc.setFillColor('#F3ECE3'); doc.rect(0,0,W,H,'F');
-  const TW=210, X0=(W-TW)/2, MT=12, HB=30; doc.setFillColor(RED); doc.rect(X0,MT,TW,HB,'F');
+  const TW=210, X0=(W-TW)/2, MT=12, HB=30;
+  doc.setFillColor(RED); doc.rect(X0,MT,TW,HB,'F');
   doc.addImage(LOGO,'PNG',X0+TW-34,MT+3,30,30*134/522);
-  arText(doc,'خطة السداد — '+s.pl.ar,X0+6,MT+9,{pt:13,weight:600,color:'#FFFFFF'});
-  const info1='الوحدة: '+u.code+' · المشروع: '+(PROJECTS[u.p]||u.p)+' · '+[u.view,u.level].filter(Boolean).join(' / ');
-  const info2='المساحة: '+unitArea(u)+' م² · التعاقد: '+dstr(s.d0)+' · الاستلام: '+dstr(s.deliver);
-  arText(doc,info1,X0+6,MT+16,{pt:8.5,color:'#FFE5CC'});
-  arText(doc,info2,X0+6,MT+22,{pt:8.5,color:'#FFE5CC'});
-  const cn=$('cName').value.trim(), cp=$('cPhone').value.trim();
-  arText(doc,(cn?'العميل: '+cn:'')+(cn&&cp?' · ':'')+(cp?'موبايل: '+cp:''),X0+TW-38,MT+16,{pt:8.5,color:'#FFE5CC',align:'right'});
-  arText(doc,'رقم العرض: '+OFFER_NO+' · الإصدار: '+dstr(ISSUED)+' · ساري 48 ساعة',X0+TW-38,MT+22,{pt:8.5,color:'#FFE5CC',align:'right'});
-  let y=MT+HB;
-  arText(doc,'المعادل الشهري: '+fmt(s.monthly)+' ج.م · الإجمالي شامل الصيانة: '+fmt(s.grand)+' ج.م',X0+TW/2,y+6,{pt:9,weight:600,color:RED,align:'center'}); y+=9;
-  const d=discPct();
-  if(d>0){
-    arText(doc,'سعر الوحدة: '+fmt(s.list)+' ج.م · خصم إضافي: '+pct(d)+' · السعر بعد الخصم: '+fmt(s.P)+' ج.م',X0+TW/2,y+7,{pt:9.5,weight:600,color:RED,align:'center'});
-    y+=10;
-  }
+  /* الهيدر: اسم الشركة والمشروع وخطة السداد بس */
+  arText(doc,'نجدار للتطوير العقاري',X0+6,MT+8,{pt:8.5,color:'#FFE5CC'});
+  arText(doc,(PROJECTS[u.p]||'9NORTH'),X0+6,MT+17,{pt:13,weight:600,color:'#FFFFFF'});
+  arText(doc,'خطة السداد — '+s.pl.ar,X0+6,MT+25,{pt:9.5,color:'#FFE5CC'});
+  let y=MT+HB+2;
   const all=s.rows.map(r=>({ar:r.name,v:[dstr(r.date),fmt(r.amt),pct(r.pct)],kind:r.kind}));
   all.push({ar:'الإجمالي (سعر الوحدة)',v:['',fmt(s.P),'100%'],kind:'tot'});
   all.push({ar:'الصيانة (خارج السعر)',v:['',fmt(s.maint),'10%'],kind:'tot'});
