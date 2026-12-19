@@ -206,12 +206,12 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
     <h2 class="sec">السداد والعرض</h2>
     <label for="plan">نظام السداد</label>
     <select id="plan">
-      <option value="a">مقدم 0% — أقساط متساوية على 6 سنين</option>
-      <option value="b">مقدم 5% — أقساط متساوية على 7 سنين</option>
-      <option value="c">مقدم 10% — أقساط متساوية على 8 سنين</option>
-      <option value="d">مقدم 15% — أقساط متساوية على 6 سنين</option>
-      <option value="e">مقدم 10% + 10% عند الاستلام — أقساط متساوية على 10 سنين</option>
-      <option value="f">مقدم 20% + 10% عند الاستلام — أقساط متساوية على 12 سنين</option>
+      <option value="a">مقدم 0% — 6 سنين</option>
+      <option value="b">مقدم 5% — 7 سنين</option>
+      <option value="c">مقدم 10% — 8 سنين</option>
+      <option value="d">مقدم 15% — 6 سنين</option>
+      <option value="e">مقدم 10% + 10% استلام — 10 سنين</option>
+      <option value="f">مقدم 20% + 10% استلام — 12 سنين</option>
     </select>
     <div class="row2">
       <div><label for="disc">خصم إضافي (%)</label><input id="disc" type="number" min="0" max="90" step="0.5" inputmode="decimal" placeholder="0"></div>
@@ -490,7 +490,7 @@ function showUnit(){
   if(!u){ $('unitInfo').innerHTML='<div class="empty">اختار المشروع والوحدة.</div>'; renderTable(); return; }
   let facts=`<div class="fact"><span>الكود</span><b>${u.code}</b></div>
     <div class="fact"><span>المشروع</span><b>${PROJECTS[u.p]||u.p}</b></div>
-    <div class="fact"><span>الإطلالة / الدور</span><b>${[u.view,u.level].filter(Boolean).join(' / ')||'—'}</b></div>
+    <div class="fact"><span>المبنى / الدور</span><b>${[u.view,u.level].filter(Boolean).join(' / ')||'—'}</b></div>
     <div class="fact"><span>النشاط</span><b>${u.typ||'—'}</b></div>`;
   if(u.land){ facts+=`<div class="fact"><span>مساحة الأرض</span><b>${u.land} م²</b></div>
     <div class="fact"><span>مساحة المباني</span><b>${u.inA} م²</b></div>
