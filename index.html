@@ -204,8 +204,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
       <option value="b">مقدم 5% — 7 سنين</option>
       <option value="c">مقدم 10% — 8 سنين</option>
       <option value="d">مقدم 15% — 9 سنين</option>
-      <option value="e">مقدم 10% + 10% استلام — 10 سنين</option>
-      <option value="f">مقدم 20% + 10% استلام — 12 سنين</option>
+      <option value="e">مقدم 10% + دفعة 10% استلام — 10 سنين</option>
+      <option value="f">مقدم 20% + دفعة 10% استلام — 12 سنين</option>
     </select>
     <label for="dpDate">تاريخ التعاقد</label>
     <input id="dpDate" type="date">
@@ -278,8 +278,8 @@ const PLANS = {
   b:{name:'5% DP — 7 Years',                    ar:'مقدم 5% — 7 سنين',                      dp:.05, n:28},
   c:{name:'10% DP — 8 Years',                   ar:'مقدم 10% — 8 سنين',                     dp:.10, n:32},
   d:{name:'15% DP — 9 Years',                   ar:'مقدم 15% — 9 سنين',                     dp:.15, n:36},
-  e:{name:'10% DP + 10% on delivery — 10 Years',ar:'مقدم 10% + 10% عند الاستلام — 10 سنين', dp:.10, dl:.10, n:40},
-  f:{name:'20% DP + 10% on delivery — 12 Years',ar:'مقدم 20% + 10% عند الاستلام — 12 سنين', dp:.20, dl:.10, n:48},
+  e:{name:'10% DP + 10% delivery payment — 10 Years',ar:'مقدم 10% + دفعة 10% عند الاستلام — 10 سنين', dp:.10, dl:.10, n:40},
+  f:{name:'20% DP + 10% delivery payment — 12 Years',ar:'مقدم 20% + دفعة 10% عند الاستلام — 12 سنين', dp:.20, dl:.10, n:48},
 };
 const PROJECTS = {north:'9NORTH — Golden Square'};
 /* 9NORTH: أسماء المباني زي ما هي في شيت Availability */
@@ -523,9 +523,9 @@ function scheduleFor(u, planKey, d0, disc){
   for(let i=1;i<=pl.n;i++)
     rows.push({kind:'in',name:'القسط '+i,en:'Installment '+i,date:addMonths(d0,i*3),amt:P*q,pct:q});
   const deliver=addMonths(d0,CONFIG.DELIVERY_MONTHS);
-  if(dl>0) rows.push({kind:'dl',name:'دفعة الاستلام',en:'Delivery payment',date:new Date(deliver),amt:P*dl,pct:dl});
+  if(dl>0) rows.push({kind:'dl',name:'دفعة استلام',en:'Delivery payment',date:new Date(deliver),amt:P*dl,pct:dl});
   const mDate=addMonths(d0,CONFIG.DELIVERY_MONTHS-CONFIG.MAINT_MONTHS_BEFORE);
-  const mRow={kind:'mt',name:'الصيانة (10%)',en:'Maintenance (10%)',date:mDate,amt:P*CONFIG.MAINT_PCT,pct:CONFIG.MAINT_PCT};
+  const mRow={kind:'mt',name:'صيانة',en:'Maintenance',date:mDate,amt:P*CONFIG.MAINT_PCT,pct:CONFIG.MAINT_PCT};
   rows.push(mRow);
   rows.sort((a,b)=>a.date-b.date);
   return {rows,P,list,pl,q,dl,maint:mRow.amt,mDate,deliver,d0,
