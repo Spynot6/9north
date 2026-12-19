@@ -176,11 +176,6 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   <div class="hero-art" aria-hidden="true"><i></i></div>
 </section>
 <div class="wrap">
-  <div id="bldBanner" hidden style="margin:0 0 14px;padding:14px 16px;border:1px solid #c9a96b;border-right:5px solid #c9a96b;border-radius:8px;background:#fbf6ea;color:#3a2a1a;line-height:1.9">
-    <b id="bldTitle"></b>
-    <div id="bldMsg" style="font-size:14px"></div>
-    <a href="1-masterplan-preview.html" style="font-size:13px;text-decoration:underline;color:#7a1f2b">← رجوع للماستر بلان</a>
-  </div>
   <div class="card">
     <h2>بيانات الوحدة</h2>
     <label for="project">المشروع</label>
@@ -209,7 +204,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
       <option value="a">مقدم 0% — 6 سنين</option>
       <option value="b">مقدم 5% — 7 سنين</option>
       <option value="c">مقدم 10% — 8 سنين</option>
-      <option value="d">مقدم 15% — 6 سنين</option>
+      <option value="d">مقدم 15% — 9 سنين</option>
       <option value="e">مقدم 10% + 10% استلام — 10 سنين</option>
       <option value="f">مقدم 20% + 10% استلام — 12 سنين</option>
     </select>
@@ -271,11 +266,11 @@ const PLANS = {
   a:{name:'0% DP — 6 Years',                    ar:'مقدم 0% — 6 سنين',                      dp:0,   n:24},
   b:{name:'5% DP — 7 Years',                    ar:'مقدم 5% — 7 سنين',                      dp:.05, n:28},
   c:{name:'10% DP — 8 Years',                   ar:'مقدم 10% — 8 سنين',                     dp:.10, n:32},
-  d:{name:'15% DP — 6 Years',                   ar:'مقدم 15% — 6 سنين',                     dp:.15, n:24},
+  d:{name:'15% DP — 9 Years',                   ar:'مقدم 15% — 9 سنين',                     dp:.15, n:36},
   e:{name:'10% DP + 10% on delivery — 10 Years',ar:'مقدم 10% + 10% عند الاستلام — 10 سنين', dp:.10, dl:.10, n:40},
   f:{name:'20% DP + 10% on delivery — 12 Years',ar:'مقدم 20% + 10% عند الاستلام — 12 سنين', dp:.20, dl:.10, n:48},
 };
-const PROJECTS = {north:'9NORTH — Golden Square', halo:'Halo Mall', meray:'Meray 2'};
+const PROJECTS = {north:'9NORTH — Golden Square'};
 /* 9NORTH: أسماء المباني زي ما هي في شيت Availability */
 const NORTH_BLD={A:'مبنى A',B:'مبنى B',C:'مبنى C',BS:'سكاي لايت'};
 const NORTH_TYP={'commercial':'تجاري','admin':'إداري','clink - a':'عيادات','clinic':'عيادات','hotel apartment':'شقة فندقية'};
@@ -305,38 +300,6 @@ function mapSheetRows(header, rows, mapper){
   const H=header.map(h=>String(h||'').trim().toLowerCase()), ix=n=>H.indexOf(n.trim().toLowerCase());
   return rows.map(r=>mapper(ix,r)).filter(u=>u&&u.code);
 }
-function unitsFromWorkbook(wb){
-  const out=[];
-  const halo=wb.Sheets['Inventory'];
-  if(halo){
-    const rows=XLSX.utils.sheet_to_json(halo,{header:1,defval:''});
-    if(rows.length>1) out.push(...mapSheetRows(rows[0],rows.slice(1),(ix,r)=>{
-      const g=n=>{const i=ix(n); return i<0?'':r[i];};
-      const u={p:'halo',view:String(g('View')).trim(),level:String(g('Level')).trim(),code:String(g('Code')).trim(),
-        typ:String(g('Actev.')).trim(),inA:num(g('Indoor Area')),outA:num(g('Outdoor Area')),inM:num(g('Indoor Meter Price')),
-        outM:num(g('Outdoor Meter Price')),inP:num(g('INdoor Price')),outP:num(g('Outdoor Price')),total:num(g('Total Price')),status:String(g('Status')).trim()};
-      if(!u.total) u.total=u.inP+u.outP;
-      return u;
-    }).filter(isAvail));
-  }
-  const mer=wb.Sheets['Meray 2 Availability'];
-  if(mer){
-    const rows=XLSX.utils.sheet_to_json(mer,{header:1,defval:''});
-    /* الصف الأول عنوان المشروع، التاني هو الهيدر */
-    const hi=rows.findIndex(r=>r.some(c=>String(c).toLowerCase().includes('villa')));
-    if(hi>=0) out.push(...mapSheetRows(rows[hi],rows.slice(hi+1),(ix,r)=>{
-      const g=n=>{const i=ix(n); return i<0?'':r[i];};
-      const status=String(r[12]||'').trim();
-      const no=String(g('VILLA NO')).trim();
-      if(!no) return null;
-      return {p:'meray',view:'Compound A',level:String(g('TYPE')).trim(),code:'V'+no,typ:String(g('TYPE')).trim(),
-        inA:num(g('T. Building Area Net SQM')),outA:num(g('GARDEN')),inM:0,outM:0,inP:0,outP:0,
-        total:num(g(' T. Price ')),status,land:num(g('Land Area SQM')),roof:num(g('open area in roof'))};
-    }).filter(isAvail));
-  }
-  return out;
-}
-
 /* ============ 9NORTH: قراءة تبويب Availability ============ */
 function parseCsv(text){
   const rows=[];let row=[],cur='',q=false;
@@ -381,7 +344,7 @@ async function fetchLiveUnits(){
   const out=[];
   const av=wb.Sheets['Availability'];
   if(av){ const rows=XLSX.utils.sheet_to_json(av,{header:1,defval:''}); out.push(...unitsFromNorthRows(rows)); }
-  return out.concat(unitsFromWorkbook(wb));
+  return out;
 }
 /* فتح الإنفينتوري من الماستر بلان: ?building=A أو ?building=5 */
 let _bApplied=false;
@@ -755,24 +718,6 @@ $('cmpBtn').addEventListener('click',()=>{
 $('refreshBtn').addEventListener('click',()=>loadUnits(true));
 $('dpDate').valueAsDate=new Date();
 loadUnits(false);
-</script>
-<script>
-/* قادم من الماستر بلان: ?building=N */
-(function(){
- var n=parseInt(new URLSearchParams(location.search).get('building'),10);
- if(!(n>=1&&n<=9))return;
- var uses={1:'Branded Apartments',2:'Branded Apartments',3:'Branded Apartments',4:'Admin & Clinic',5:'Clinic',6:'Admin',7:'Commercial',8:'Commercial',9:'Commercial'};
- document.getElementById('bldTitle').textContent='9NORTH · مبنى '+n+' ('+uses[n]+')';
- document.getElementById('bldMsg').textContent='بيانات وحدات المبنى ده لسه ما اتضافتش في المولد، فمفيش وحدات متاحة معروضة له دلوقتي (ده مش معناه إنه مخلص). الوحدات اللي تحت تخص مشاريع تانية (Halo / Meray 2).';
- document.getElementById('bldBanner').hidden=false;
- var st=document.createElement('style');st.id='bldCtxStyle';st.textContent='body.bld-ctx .wrap>*:not(#bldBanner){display:none!important}body.bld-ctx .hero-art{display:none}';document.head.appendChild(st);
- document.body.classList.add('bld-ctx');
- document.getElementById('bldMsg').textContent='بيانات وحدات المبنى ده لسه ما اتضافتش، فمفيش وحدات معروضة له دلوقتي. (ده مش معناه إنه مخلص.)';
- var b=document.createElement('button');b.type='button';b.textContent='فتح المولد العام (Halo / Meray 2)';b.style.cssText='margin-top:10px;margin-right:14px;padding:6px 12px;border:1px solid #c9a96b;background:transparent;border-radius:6px;font-size:12px;cursor:pointer;color:#3a2a1a';
- b.onclick=function(){document.body.classList.remove('bld-ctx');document.getElementById('bldBanner').hidden=true};
- document.getElementById('bldBanner').appendChild(b);
-})();
-</script>
-</body>
+</script></body>
 </html>
 
