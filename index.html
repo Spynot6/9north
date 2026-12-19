@@ -178,27 +178,24 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 <div class="wrap">
   <div class="card">
     <h2>بيانات الوحدة</h2>
-    <label for="project">المشروع</label>
+    <label for="project">اسم المشروع</label>
     <select id="project"></select>
-    <label for="view">المبنى / الإطلالة</label>
+    <label for="model">النموذج</label>
+    <select id="model"></select>
+    <label for="view">المبنى</label>
     <select id="view"></select>
     <div class="row2">
-      <div><label for="level">الدور / النوع</label><select id="level"></select></div>
+      <div><label for="level">الدور</label><select id="level"></select></div>
       <div><label for="unit">كود الوحدة</label><select id="unit"></select></div>
     </div>
     <div class="row2">
-      <div><label for="area">المساحة / مباني الفيلا (م²)</label><input id="area" type="text" readonly tabindex="-1" placeholder="—"></div>
+      <div><label for="area">المساحة (م²)</label><input id="area" type="text" readonly tabindex="-1" placeholder="—"></div>
       <div><label for="price">السعر الإجمالي (ج.م)</label><input id="price" type="text" readonly tabindex="-1" placeholder="—"></div>
     </div>
     <div class="hint">بتتملي تلقائيًا من الشيت ومش بتتعدّل.</div>
-    <h2 class="sec">بحث سريع بالميزانية والمساحة</h2>
-    <div class="row2">
-      <div><label for="budget">أقصى ميزانية (ج.م)</label><input id="budget" type="number" min="0" inputmode="numeric" placeholder="مثال: 15000000"></div>
-      <div><label for="minArea">أقل مساحة (م²)</label><input id="minArea" type="number" min="0" inputmode="numeric" placeholder="مثال: 50"></div>
-    </div>
-    <button class="btn2" id="searchBtn" type="button">ابحث عن وحدات متاحة</button>
-    <div id="results"></div>
-    <h2 class="sec">السداد والعرض</h2>
+  </div>
+  <div class="card">
+    <h2>السداد</h2>
     <label for="plan">نظام السداد</label>
     <select id="plan">
       <option value="a">مقدم 0% — 6 سنين</option>
@@ -208,15 +205,17 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
       <option value="e">مقدم 10% + 10% استلام — 10 سنين</option>
       <option value="f">مقدم 20% + 10% استلام — 12 سنين</option>
     </select>
+    <label for="dpDate">تاريخ التعاقد</label>
+    <input id="dpDate" type="date">
     <div class="row2">
       <div><label for="disc">خصم إضافي (%)</label><input id="disc" type="number" min="0" max="90" step="0.5" inputmode="decimal" placeholder="0"></div>
       <div><label for="netPrice">السعر بعد الخصم (ج.م)</label><input id="netPrice" type="text" readonly tabindex="-1" placeholder="—"></div>
     </div>
     <div class="hint">لو في خصم كاش متفق عليه، اكتبه هنا وكل الحسابات هتتظبط عليه.</div>
-    <label for="dpDate">تاريخ التعاقد</label>
-    <input id="dpDate" type="date">
     <div class="hint">الاستلام بعد 3 سنين من التعاقد، والصيانة قبله بـ 6 شهور.</div>
-    <h2 class="sec">بيانات العميل</h2>
+  </div>
+  <div class="card">
+    <h2>بيانات العميل</h2>
     <div class="row2">
       <div><label for="cName">اسم العميل</label><input id="cName" maxlength="45" type="text" placeholder="اسم العميل على العرض"></div>
       <div><label for="cPhone">موبايل العميل</label><input id="cPhone" maxlength="22" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
@@ -227,6 +226,16 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
     <button class="btn" id="exportBtn" type="button">استخراج ملف العرض PDF</button>
     <a class="btn" id="saveBar" target="_blank" rel="noopener">افتح / احفظ ملف الـ PDF</a>
   </div>
+  <div class="card">
+    <h2>بحث سريع بالميزانية والمساحة</h2>
+    <div class="row2">
+      <div><label for="budget">أقصى ميزانية (ج.م)</label><input id="budget" type="number" min="0" inputmode="numeric" placeholder="مثال: 15000000"></div>
+      <div><label for="minArea">أقل مساحة (م²)</label><input id="minArea" type="number" min="0" inputmode="numeric" placeholder="مثال: 50"></div>
+    </div>
+    <button class="btn2" id="searchBtn" type="button">ابحث عن وحدات متاحة</button>
+    <div id="results"></div>
+  </div>
+</div>
   <div class="stack">
     <div class="card">
       <h2>تفاصيل الوحدة</h2>
@@ -273,7 +282,9 @@ const PLANS = {
 const PROJECTS = {north:'9NORTH — Golden Square'};
 /* 9NORTH: أسماء المباني زي ما هي في شيت Availability */
 const NORTH_BLD={A:'مبنى A',B:'مبنى B',C:'مبنى C',BS:'سكاي لايت'};
-const NORTH_TYP={'commercial':'تجاري','admin':'إداري','clink - a':'عيادات','clinic':'عيادات','hotel apartment':'شقة فندقية'};
+const NORTH_TYP={'commercial':'تجاري','admin':'إداري','clink - a':'طبي','clinic':'طبي','hotel apartment':'فندقي'};
+/* النماذج الأربعة بالترتيب اللي أحمد طلبه */
+const MODELS=['تجاري','إداري','طبي','فندقي'];
 const northType=t=>NORTH_TYP[String(t||'').trim().toLowerCase()]||String(t||'').trim();
 const NORTH_FLOOR={'ground':'أرضي','first':'أول','second':'ثاني','third':'ثالث','fourth':'رابع','roof':'روف','skylight':'سكاي لايت'};
 const northFloor=f=>NORTH_FLOOR[String(f||'').trim().toLowerCase()]||String(f||'').trim();
@@ -357,7 +368,7 @@ function applyBuildingParam(){
   const lab=NORTH_BLD[b]||b;
   _bApplied=true;
   if(!UNITS.some(u=>u.p==='north'&&u.b===b)) return;
-  $('project').value='north'; fillViews();
+  $('project').value='north'; fillModels();
   $('view').value=lab; fillLevels();
 }
 
@@ -401,9 +412,10 @@ async function loadUnits(manual){
 }
 let lastLoad=0;
 function keepSelection(fn){
-  const pr=$('project').value, v=$('view').value, l=$('level').value, c=$('unit').value, oldP=$('price').value;
+  const pr=$('project').value, mo=$('model').value, v=$('view').value, l=$('level').value, c=$('unit').value, oldP=$('price').value;
   fn();
-  if(pr){ $('project').value=pr; fillViews(); }
+  if(pr){ $('project').value=pr; fillModels(); }
+  if(mo){ $('model').value=mo; fillViews(); }
   if(v){ $('view').value=v; fillLevels(); }
   if(l){ $('level').value=l; fillCodes(); }
   if(c){
@@ -424,25 +436,33 @@ function fillProjects(){
   const ps=uniq(UNITS.map(u=>u.p));
   $('project').innerHTML='<option value="">— اختار المشروع —</option>'+ps.map(p=>`<option value="${p}">${PROJECTS[p]||p}</option>`).join('');
   if(ps.length===1) $('project').value=ps[0];
+  fillModels();
+}
+/* النموذج = عمود Type في الشيت: تجاري / إداري / طبي / فندقي */
+function fillModels(){
+  const p=$('project').value;
+  const have=uniq(UNITS.filter(u=>!p||u.p===p).map(u=>u.typ));
+  const M=MODELS.filter(m=>have.includes(m)).concat(have.filter(t=>!MODELS.includes(t)));
+  $('model').innerHTML=opts(M,'— كل النماذج —');
   fillViews();
 }
 function fillViews(){
-  const p=$('project').value;
-  $('view').innerHTML=opts(uniq(UNITS.filter(u=>!p||u.p===p).map(u=>u.view)).sort(),'— اختار الإطلالة —');
+  const p=$('project').value, m=$('model').value;
+  $('view').innerHTML=opts(uniq(UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)).map(u=>u.view)).sort(),'— اختار المبنى —');
   fillLevels();
 }
 function fillLevels(){
-  const p=$('project').value, v=$('view').value;
-  const L=uniq(UNITS.filter(u=>(!p||u.p===p)&&(!v||u.view===v)).map(u=>u.level)).sort((a,b)=>floorRank(a)-floorRank(b));
+  const p=$('project').value, m=$('model').value, v=$('view').value;
+  const L=uniq(UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)&&(!v||u.view===v)).map(u=>u.level)).sort((a,b)=>floorRank(a)-floorRank(b));
   $('level').innerHTML=opts(L,'— كل الأدوار —'); fillCodes();
 }
 function fillCodes(){
-  const p=$('project').value, v=$('view').value, l=$('level').value;
-  const L=UNITS.filter(u=>(!p||u.p===p)&&(!v||u.view===v)&&(!l||u.level===l));
+  const p=$('project').value, m=$('model').value, v=$('view').value, l=$('level').value;
+  const L=UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)&&(!v||u.view===v)&&(!l||u.level===l));
   $('unit').innerHTML='<option value="">'+(L.length?'— اختار الوحدة —':'مفيش وحدات متاحة')+'</option>'+L.map(u=>`<option value="${u.code}">${u.code}</option>`).join('');
   showUnit();
 }
-const cur = () => UNITS.find(u=>u.code===$('unit').value && (!$('project').value||u.p===$('project').value) && (!$('view').value||u.view===$('view').value));
+const cur = () => UNITS.find(u=>u.code===$('unit').value && (!$('project').value||u.p===$('project').value) && (!$('model').value||u.typ===$('model').value) && (!$('view').value||u.view===$('view').value));
 const unitArea = u => +(u.land ? u.inA : u.inA+u.outA).toFixed(2);
 function discPct(){ return Math.min(Math.max(parseFloat($('disc').value)||0,0),90)/100; }
 function showUnit(){
@@ -475,11 +495,12 @@ function doSearch(){
   const R=$('results');
   if(!L.length){ R.style.display='block'; R.innerHTML='<div class="empty">مفيش وحدات مطابقة — جرّب توسّع البحث.</div>'; return; }
   R.style.display='block';
-  R.innerHTML=L.slice(0,40).map(u=>`<div class="resrow" data-p="${u.p}" data-v="${u.view}" data-l="${u.level}" data-c="${u.code}">
+  R.innerHTML=L.slice(0,40).map(u=>`<div class="resrow" data-p="${u.p}" data-m="${u.typ}" data-v="${u.view}" data-l="${u.level}" data-c="${u.code}">
     <span class="c">${u.code}</span><span class="d">${PROJECTS[u.p]||u.p} · ${unitArea(u)} م²</span><span class="c">${fmt(u.total)}</span></div>`).join('')
     +(L.length>40?`<div class="hint" style="padding:8px 12px">+ ${L.length-40} وحدة تانية — ضيّق البحث.</div>`:'');
   R.querySelectorAll('.resrow').forEach(el=>el.addEventListener('click',()=>{
-    $('project').value=el.dataset.p; fillViews();
+    $('project').value=el.dataset.p; fillModels();
+    if(el.dataset.m){ $('model').value=el.dataset.m; fillViews(); }
     $('view').value=el.dataset.v; fillLevels();
     if(el.dataset.l){ $('level').value=el.dataset.l; fillCodes(); }
     $('unit').value=el.dataset.c; showUnit();
@@ -702,7 +723,8 @@ $('exportBtn').addEventListener('click',async(ev)=>{
 });
 
 /* ============ ربط الأحداث ============ */
-$('project').addEventListener('change',fillViews);
+$('project').addEventListener('change',fillModels);
+$('model').addEventListener('change',fillViews);
 $('view').addEventListener('change',fillLevels);
 $('level').addEventListener('change',fillCodes);
 $('unit').addEventListener('change',showUnit);
@@ -714,7 +736,7 @@ $('cmpBtn').addEventListener('click',()=>{
   CMP.push(u.code); renderCmp();
 });
 ['plan','dpDate','disc'].forEach(id=>$(id).addEventListener('input',()=>{ const u=cur(); if(u){ $('netPrice').value=discPct()>0?fmt(u.total*(1-discPct())):''; } renderTable(); if(CMP.length) renderCmp(); }));
-['view','level','unit','project','area','price','plan','dpDate','disc','cName','cPhone'].forEach(id=>$(id).addEventListener('input',()=>$('saveBar').style.display='none'));
+['model','view','level','unit','project','area','price','plan','dpDate','disc','cName','cPhone'].forEach(id=>$(id).addEventListener('input',()=>$('saveBar').style.display='none'));
 $('refreshBtn').addEventListener('click',()=>loadUnits(true));
 $('dpDate').valueAsDate=new Date();
 loadUnits(false);
