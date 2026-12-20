@@ -265,7 +265,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
     <select id="model"></select>
     <label for="view">Building</label>
     <select id="view"></select>
-    <div class="bldChip" id="bldChip" hidden><span>Building applied: <b id="bldChipTxt"></b></span><button type="button" id="bldChipClear">Change</button></div>
+    
     <div class="row2">
       <div><label for="level">Floor</label><select id="level"></select></div>
       <div><label for="unit">Unit code</label><select id="unit"></select></div>
@@ -474,29 +474,13 @@ function bldParam(){
 function ensureOpt(sel,val,text){
   if(![...sel.options].some(o=>o.value===val)){ const o=document.createElement('option'); o.value=val; o.textContent=text; sel.appendChild(o); }
 }
-function bldChipShow(lab){ const c=$('bldChip'); if(!c) return; $('bldChipTxt').textContent=lab; c.hidden=false; $('view').classList.add('is-applied'); }
-function bldChipHide(){ const c=$('bldChip'); if(c) c.hidden=true; $('view').classList.remove('is-applied'); }
+function bldChipShow(lab){ /* applied-building chip removed at Ahmed's request; the Building dropdown already shows the building */ }
+function bldChipHide(){ const v=$('view'); if(v) v.classList.remove('is-applied'); }
 function applyBuildingParam(){
-  const b=bldParam(); if(!b) return;
-  const lab=NORTH_BLD[b]||b;
-  const known=UNITS.some(u=>u.p==='north'&&(u.b===b||u.view===lab));
-  if(_bDone&&known) return;
-  ensureOpt($('project'),'north',PROJECTS['north']||'9NORTH');
-  $('project').value='north';
-  if(known){
-    fillModels();
-    ensureOpt($('view'),lab,lab);
-    $('view').value=lab; fillLevels();
-    _bDone=true;
-  }else{
-    ensureOpt($('view'),lab,lab);
-    $('view').value=lab;
-    $('level').innerHTML='<option value="">Loading units…</option>';
-    $('unit').innerHTML='<option value="">Loading units…</option>';
-  }
-  bldChipShow(lab);
+  /* Ahmed's call: arriving from a building's Inventory no longer pre-selects the building.
+     The generator opens with nothing chosen and he picks the building, floor and unit himself. */
+  return;
 }
-
 let UNITS=[], _xlsxP=null;
 function ensureXLSX(){
   if(window.XLSX) return Promise.resolve();
@@ -1176,7 +1160,7 @@ $('exportBtn').addEventListener('click',async(ev)=>{
 $('project').addEventListener('change',fillModels);
 $('model').addEventListener('change',fillViews);
 $('view').addEventListener('change',()=>{ bldChipHide(); fillLevels(); });
-$('bldChipClear').addEventListener('click',()=>{ bldChipHide(); $('view').value=''; fillLevels(); $('view').focus(); });
+
 $('project').addEventListener('change',()=>{ if($('project').value!=='north') bldChipHide(); });
 $('level').addEventListener('change',fillCodes);
 $('unit').addEventListener('change',showUnit);
