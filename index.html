@@ -369,6 +369,7 @@ const CONFIG = {
   DELIVERY_MONTHS: 36,
   SALES_KIT_PAGES: ['offer-1p.jpg','offer-2p.jpg','offer-3p.jpg','offer-4p.jpg','offer-5p.jpg'],
   SALES_KIT_CLOSING: 'offer-6p.jpg',
+  OFFER_COVER: {image:'offer-cover.jpg', url:'https://drive.google.com/file/d/1hnHQfkoY0SK14TH5EraYOz5haycQZF6l/view', label:'Watch the project film', sub:'Tap anywhere to play'},
 };
 /* Official payment plans for 9NORTH (from Ahmed, 19/12/2026) — equal quarterly installments */
 const PLANS = {
@@ -1101,11 +1102,31 @@ function addKitPage(doc,src,W,H,im){
   c.getContext('2d').drawImage(im,0,0);
   doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H);
 }
+function addCoverPage(doc,W,H,im){
+  const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight;
+  c.getContext('2d').drawImage(im,0,0);
+  doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H);
+  const cfg=CONFIG.OFFER_COVER||{}, cx=W/2, cy=H*0.40, r=24;
+  doc.setGState(new doc.GState({opacity:0.95}));
+  doc.setFillColor(255,255,255); doc.circle(cx,cy,r,'F');
+  doc.setGState(new doc.GState({opacity:1}));
+  doc.setFillColor(18,14,16); doc.triangle(cx-7,cy-11.5,cx-7,cy+11.5,cx+12,cy,'F');
+  doc.setDrawColor(255,255,255); doc.setLineWidth(0.7); doc.circle(cx,cy,r+5,'S');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(30);
+  doc.text(cfg.label||'Watch the project film',cx,H*0.795,{align:'center'});
+  doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(226,218,210);
+  doc.text(cfg.sub||'Tap anywhere to play',cx,H*0.795+12,{align:'center'});
+  if(cfg.url) doc.link(0,0,W,H,{url:cfg.url});
+}
 async function generateDoc(){
   await ensureJsPDF();
   try{ await document.fonts.load('600 16px "Readex Pro"'); await document.fonts.load('500 16px "Readex Pro"'); await document.fonts.ready; }catch(e){}
   const {jsPDF}=window.jspdf, W=420, H=297, s=schedule(), u=cur();
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
+  if(CONFIG.OFFER_COVER&&CONFIG.OFFER_COVER.image){
+    addCoverPage(doc,W,H,await loadKitImage(CONFIG.OFFER_COVER.image));
+    doc.addPage('a3','landscape');
+  }
   for(const src of (CONFIG.SALES_KIT_PAGES||[])){
     const im=await loadKitImage(src);
     addKitPage(doc,src,W,H,im);
