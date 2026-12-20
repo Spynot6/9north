@@ -1,0 +1,21 @@
+{
+  "name": "9NORTH \u2014 Golden Square",
+  "short_name": "9NORTH",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#91292A",
+  "background_color": "#91292A",
+  "display": "standalone",
+  "start_url": "./"
+}
