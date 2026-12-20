@@ -17,6 +17,9 @@
 /* Inventory button + paper overlay */
 .inv-hover{position:absolute;z-index:6;transform:translate(-50%,0);padding:8px 18px;border:1px solid #e5c798;border-radius:5px;background:#e5c798;color:#19271d;font-family:Georgia,serif;font-size:15px;letter-spacing:.5px;box-shadow:0 5px 22px #0008;direction:ltr;white-space:nowrap}
 .inv-hover:hover{background:#f2dfbf}
+/* The floating Inventory pill sat on top of the building and swallowed clicks meant for the building.
+   Inventory now lives only in the building's hover menu, so a click on a building always opens its close-up. */
+.inv-hover{display:none!important;pointer-events:none!important}
 .closeup-actions{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:10px;direction:ltr}
 .closeup-actions .entrance-button{position:static;transform:none}
 .inv-closeup{min-height:46px;padding:11px 24px;border:1px solid #e5c798;border-radius:5px;background:#17231ce6;color:#f6e4c8;font-family:Georgia,serif;font-size:17px;letter-spacing:.6px;box-shadow:0 5px 24px #0006}
