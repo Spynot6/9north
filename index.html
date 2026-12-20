@@ -367,7 +367,8 @@ const CONFIG = {
   MAINT_PCT: 0.10,
   MAINT_MONTHS_BEFORE: 6,
   DELIVERY_MONTHS: 36,
-  SALES_KIT_PAGES: [],
+  SALES_KIT_PAGES: ['offer-1p.jpg','offer-2p.jpg','offer-3p.jpg','offer-4p.jpg','offer-5p.jpg'],
+  SALES_KIT_CLOSING: 'offer-6p.jpg',
 };
 /* Official payment plans for 9NORTH (from Ahmed, 19/12/2026) — equal quarterly installments */
 const PLANS = {
@@ -1087,12 +1088,29 @@ function drawPlanPage(doc,W,H,u,d){
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(MUT);
   doc.text('The red mark shows the unit on the whole floor plan. Plan not to scale.',ix,iy+ih+14);
 }
+function loadKitImage(src){
+  return new Promise((res,rej)=>{
+    const im=new Image();
+    im.onload=()=>res(im);
+    im.onerror=()=>rej(new Error('could not load '+src));
+    im.src=src;
+  });
+}
+function addKitPage(doc,src,W,H,im){
+  const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight;
+  c.getContext('2d').drawImage(im,0,0);
+  doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H);
+}
 async function generateDoc(){
   await ensureJsPDF();
   try{ await document.fonts.load('600 16px "Readex Pro"'); await document.fonts.load('500 16px "Readex Pro"'); await document.fonts.ready; }catch(e){}
   const {jsPDF}=window.jspdf, W=420, H=297, s=schedule(), u=cur();
   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
-  (CONFIG.SALES_KIT_PAGES||[]).forEach(img=>{ doc.addImage(img,'JPEG',0,0,W,H); doc.addPage('a3','landscape'); });
+  for(const src of (CONFIG.SALES_KIT_PAGES||[])){
+    const im=await loadKitImage(src);
+    addKitPage(doc,src,W,H,im);
+    doc.addPage('a3','landscape');
+  }
   const pp=await planPageData(u);
   if(pp&&pp.portrait){
     const blank=doc.getNumberOfPages();
@@ -1104,6 +1122,10 @@ async function generateDoc(){
   drawPaymentPage(doc,W,H,s,u);
   const us=CMP.map(findUnit).filter(Boolean);
   if(us.length>=2){ doc.addPage('a3','landscape'); drawComparePage(doc,W,H,us); }
+  if(CONFIG.SALES_KIT_CLOSING){
+    doc.addPage('a3','landscape');
+    addKitPage(doc,CONFIG.SALES_KIT_CLOSING,W,H,await loadKitImage(CONFIG.SALES_KIT_CLOSING));
+  }
   const nm=['Najdar-Offer',$('unit').value].filter(Boolean).join('-')+'.pdf';
   return {blob:doc.output('blob'),nm};
 }
