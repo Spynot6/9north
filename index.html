@@ -165,7 +165,7 @@ header{background:transparent;max-width:1320px;margin:auto;padding:28px 28px 20p
 .card{border-radius:14px;padding:28px;border:1px solid #e5ccb5;box-shadow:0 14px 40px #00000012;overflow:hidden}.card h2{font-size:18px;font-weight:600;margin-bottom:22px;display:flex;align-items:center;gap:10px;line-height:1.6}.card h2:before{content:'';width:3px;height:19px;background:var(--gold);border-radius:1px;flex-shrink:0}
 .formcol>.card{border-top:3px solid var(--gold)}.formcol>.card h2{counter-increment:sections}.formcol>.card h2:before{content:'0' counter(sections);font-size:11px;width:24px;height:24px;border:1px solid #d4b093;color:#91292a;background:transparent;display:inline-flex;align-items:center;justify-content:center;letter-spacing:1px;line-height:1;direction:ltr}
 label{font-size:13px;margin:17px 0 7px;color:#79534d;font-weight:500;line-height:1.6}
-input,select{border:1px solid #e3c9b1;border-radius:6px;font-size:15px;background:#fffdf9;padding:10px 12px;min-height:49px;transition:border-color .2s,box-shadow .2s;max-width:100%;font-weight:400}input:hover,select:hover{border-color:#bd8d79}input:focus,select:focus{outline:0;border-color:#91292a;box-shadow:0 0 0 3px #f7e2c720}input::placeholder{color:#987c70;font-size:13px}input[readonly]{background:#f4e5d5;border-color:#e3c9b1;font-size:16px;font-weight:600;color:#6e3530}.row2{gap:14px}.row2>div{min-width:0}.hint{font-size:12px;line-height:1.9;color:#84655b;margin-top:8px}
+input,select{border:1px solid #e3c9b1;border-radius:6px;font-size:15px;background:#fffdf9;padding:10px 12px;min-height:49px;transition:border-color .2s,box-shadow .2s;max-width:100%;font-weight:400}input:hover,select:hover{border-color:#bd8d79}input:focus,select:focus{outline:0;border-color:#91292a;box-shadow:0 0 0 3px #f7e2c720}input::placeholder{color:#987c70;font-size:13px}input[readonly]{background:#f4e5d5;border-color:#e3c9b1;font-size:16px;font-weight:600;color:#6e3530}.row2{gap:14px}.row2>div{min-width:0}.hint{font-size:12px;line-height:1.9;color:#84655b;margin-top:8px}.bldChip{display:flex;align-items:center;gap:10px;margin-top:9px;padding:8px 11px;border:1px solid #dcbcab;border-inline-start:3px solid #91292a;background:#f7ece4;border-radius:7px;font-size:12.5px;line-height:1.5;color:#6e3530}.bldChip b{font-weight:600;color:#91292a}.bldChip button{margin-inline-start:auto;width:auto;min-height:0;background:none;border:0;padding:0;color:#91292a;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}select.is-applied{border-color:#c89484;background:#fff7f0;font-weight:600}
 h2.sec{border-top:1px solid #e3c9b1;padding-top:25px;margin:28px 0 6px;font-size:16px}
 .btn,.btn2{border-radius:6px;transition:background .2s,box-shadow .2s,transform .2s;min-height:49px;font-size:14px}.btn{background:linear-gradient(110deg,#7d2325,#91292a);padding:16px;box-shadow:0 5px 14px #91292a20}.btn:hover{background:#7d2325;box-shadow:0 7px 18px #91292a30}.btn2{border:1px solid #bd8d79;background:transparent;color:#7d3730;font-weight:500;padding:11px}.btn2:hover{background:#f7e2c7}.offerline{border:0;border-inline-start:2px solid #91292a;background:#f7e2c7;color:#7d3730;text-align:start;border-radius:0;font-size:12px;font-weight:400;line-height:1.9;padding:13px 15px;margin-top:20px}
 .stack{gap:24px}.stack>.card:first-child{background:linear-gradient(145deg,#7e2426,#6e1f20);border-color:#b55b52;color:#fff1df;position:relative}.stack>.card:first-child h2{color:#fff1df}.stack>.card:first-child .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#d9ae8d45;border:1px solid #d9ae8d45;border-radius:8px;overflow:hidden}.stack>.card:first-child .fact{border:0;border-radius:0;background:#7b2325;padding:18px 16px;min-height:87px}.stack>.card:first-child .fact span{color:#e6c3a9}.stack>.card:first-child .fact b{color:#fff1df;font-size:18px;font-weight:500;line-height:1.6;overflow-wrap:anywhere}.stack>.card:first-child .fact.key{background:#91292a}.stack>.card:first-child .fact.key b{color:#f7e2c7;font-size:23px}.stack>.card:first-child .empty{color:#f7e2c7;background:transparent;border:1px solid #ffffff15}
@@ -265,6 +265,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
     <select id="model"></select>
     <label for="view">Building</label>
     <select id="view"></select>
+    <div class="bldChip" id="bldChip" hidden><span>Building applied: <b id="bldChipTxt"></b></span><button type="button" id="bldChipClear">Change</button></div>
     <div class="row2">
       <div><label for="level">Floor</label><select id="level"></select></div>
       <div><label for="unit">Unit code</label><select id="unit"></select></div>
@@ -455,19 +456,43 @@ async function fetchLiveUnits(){
   if(av){ const rows=XLSX.utils.sheet_to_json(av,{header:1,defval:''}); out.push(...unitsFromNorthRows(rows)); }
   return out;
 }
-/* Opening inventory from the masterplan: ?building=A or ?building=5 */
-let _bApplied=false;
-function applyBuildingParam(){
-  if(_bApplied) return;
+/* Opening inventory from the masterplan: ?building=A, ?building=Building%20A or ?building=5.
+   The building is applied at once, before the sheet has finished loading, so it reads as a
+   chosen value from the first paint; floor and unit are the only picks left. */
+let _bParam=null,_bDone=false;
+function bldParam(){
+  if(_bParam!==null) return _bParam;
   let b=''; try{ b=new URLSearchParams(location.search).get('building')||''; }catch(e){}
-  if(!b) return;
   b=String(b).trim();
+  if(!b){ _bParam=''; return _bParam; }
   if(/^\d+$/.test(b)) b=BLD_PARAM[b]||b;
+  if(!NORTH_BLD[b]){ for(const k in NORTH_BLD){ if(NORTH_BLD[k].toLowerCase()===b.toLowerCase()){ b=k; break; } } }
+  _bParam=b; return b;
+}
+function ensureOpt(sel,val,text){
+  if(![...sel.options].some(o=>o.value===val)){ const o=document.createElement('option'); o.value=val; o.textContent=text; sel.appendChild(o); }
+}
+function bldChipShow(lab){ const c=$('bldChip'); if(!c) return; $('bldChipTxt').textContent=lab; c.hidden=false; $('view').classList.add('is-applied'); }
+function bldChipHide(){ const c=$('bldChip'); if(c) c.hidden=true; $('view').classList.remove('is-applied'); }
+function applyBuildingParam(){
+  const b=bldParam(); if(!b) return;
   const lab=NORTH_BLD[b]||b;
-  _bApplied=true;
-  if(!UNITS.some(u=>u.p==='north'&&u.b===b)) return;
-  $('project').value='north'; fillModels();
-  $('view').value=lab; fillLevels();
+  const known=UNITS.some(u=>u.p==='north'&&(u.b===b||u.view===lab));
+  if(_bDone&&known) return;
+  ensureOpt($('project'),'north',PROJECTS['north']||'9NORTH');
+  $('project').value='north';
+  if(known){
+    fillModels();
+    ensureOpt($('view'),lab,lab);
+    $('view').value=lab; fillLevels();
+    _bDone=true;
+  }else{
+    ensureOpt($('view'),lab,lab);
+    $('view').value=lab;
+    $('level').innerHTML='<option value="">Loading units…</option>';
+    $('unit').innerHTML='<option value="">Loading units…</option>';
+  }
+  bldChipShow(lab);
 }
 
 let UNITS=[], _xlsxP=null;
@@ -480,7 +505,7 @@ function ensureXLSX(){
   });
   return _xlsxP;
 }
-function setUnits(list){ UNITS=list; keepSelection(fillProjects); CMP=CMP.filter(c=>findUnit(c)); renderCmp(); $('saveBar').style.display='none'; }
+function setUnits(list){ UNITS=list; keepSelection(fillProjects); applyBuildingParam(); CMP=CMP.filter(c=>findUnit(c)); renderCmp(); $('saveBar').style.display='none'; }
 function syncLabel(){
   let t=''; try{ t=localStorage.getItem('nd_time'); }catch(e){}
   const tm=t?new Date(t):null;
@@ -1107,7 +1132,9 @@ $('exportBtn').addEventListener('click',async(ev)=>{
 /* ============ Event wiring ============ */
 $('project').addEventListener('change',fillModels);
 $('model').addEventListener('change',fillViews);
-$('view').addEventListener('change',fillLevels);
+$('view').addEventListener('change',()=>{ bldChipHide(); fillLevels(); });
+$('bldChipClear').addEventListener('click',()=>{ bldChipHide(); $('view').value=''; fillLevels(); $('view').focus(); });
+$('project').addEventListener('change',()=>{ if($('project').value!=='north') bldChipHide(); });
 $('level').addEventListener('change',fillCodes);
 $('unit').addEventListener('change',showUnit);
 $('searchBtn').addEventListener('click',doSearch);
@@ -1121,6 +1148,7 @@ $('cmpBtn').addEventListener('click',()=>{
 ['model','view','level','unit','project','area','price','plan','dpDate','disc','cName','cPhone'].forEach(id=>$(id).addEventListener('input',()=>$('saveBar').style.display='none'));
 $('refreshBtn').addEventListener('click',()=>loadUnits(true));
 $('dpDate').valueAsDate=new Date();
+applyBuildingParam();
 loadUnits(false);
 </script></body>
 </html>
