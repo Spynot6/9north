@@ -726,12 +726,12 @@ document.addEventListener('keydown',e=>{
     __ratio=meta.w/meta.h;
     planImg.decoding='sync';
     planImg.src=meta.img;
-    planImg.alt='Floor plan - building '+n+' - '+f;
+    planImg.alt='Floor plan - building '+letter+' - '+f;
     drawUnits(letter,key,meta);
     planInfo.innerHTML='';
     const cnt=unitsOn(key).length;
     const t=document.createElement('span');
-    t.textContent='Building '+n+' · '+f+' · '+cnt+(cnt===1?' unit':' units')+' — tap a unit for its quote';
+    t.textContent='Building '+letter+' · '+f+' · '+cnt+(cnt===1?' unit':' units')+' — tap a unit for its quote';
     planInfo.appendChild(t);
     const o=overlayTarget();
     const cr=card?card.getBoundingClientRect():closeup.getBoundingClientRect();
@@ -744,7 +744,6 @@ document.addEventListener('keydown',e=>{
     planInfo.style.top=(parseFloat(o.to.top)+parseFloat(o.to.height)+12)+'px';
     closeup.style.transition='opacity .35s ease';
     closeup.style.opacity='0';            /* the building goes away */
-    const giveWay=()=>{floorsLayer.hidden=true;note.textContent='Building '+n+' · '+f+' plan'};
     if(!reducedMotion()){
       const a=planVeil.animate([{opacity:0},{opacity:.72}],{duration:450,fill:'forwards'});
       const c=planCard.animate([Object.assign({opacity:0},from),Object.assign({opacity:1},o.to)],{duration:620,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
@@ -752,7 +751,6 @@ document.addEventListener('keydown',e=>{
       try{await Promise.all([a.finished,c.finished,ia.finished])}catch(e){}
       a.commitStyles();c.commitStyles();a.cancel();c.cancel();ia.cancel();
     }
-    giveWay();
     planVeil.style.opacity='.72';planCard.style.opacity='1';planInfo.hidden=false;
     planClose.textContent='← Back to floors';planClose.hidden=false;
     planOpen=true;planBusy=false;planClose.focus();
@@ -766,7 +764,6 @@ document.addEventListener('keydown',e=>{
     closeup.style.transition='';
     const old=planCard.querySelector('svg');if(old)old.remove();
     __ratio=null;
-    if(splitOpen){floorsLayer.hidden=false;if(selectedZone)note.textContent='Building '+selectedZone+' · choose a floor'}
   };
 
   /* ---------- Inventory now leads to the floor list ---------- */
