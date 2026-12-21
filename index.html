@@ -297,7 +297,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
     <div class="hint">Delivery 3 years after the contract; maintenance is due 6 months before delivery.</div>
   </div>
   <div class="card">
-    <button class="btn" id="exportBtn" type="button">Export proposal PDF PDF</button>
+    <button class="btn" id="exportBtn" type="button">Export proposal PDF</button>
     <a class="btn" id="saveBar" target="_blank" rel="noopener">Open / save the PDF</a>
   </div>
   <div class="card">
@@ -1144,8 +1144,8 @@ $('exportBtn').addEventListener('click',async(ev)=>{
       toast('File saved to your downloads folder: '+nm);
     }
     b.textContent='✓ File ready';
-  }catch(e){ toast('Something went wrong while exporting: '+e.message); b.textContent='Export proposal PDF PDF'; }
-  finally{ b.disabled=false; setTimeout(()=>b.textContent='Export proposal PDF PDF',2500); }
+  }catch(e){ toast('Something went wrong while exporting: '+e.message); b.textContent='Export proposal PDF'; }
+  finally{ b.disabled=false; setTimeout(()=>b.textContent='Export proposal PDF',2500); }
 });
 
 /* ============ Event wiring ============ */
