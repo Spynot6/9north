@@ -55,7 +55,7 @@
 .fp-btn{position:absolute;z-index:4;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;min-height:30px;padding:5px 12px;border:1px solid #e5c798;border-radius:999px;background:#17231cdd;color:#f6e4c8;font-size:12px;line-height:1;box-shadow:0 3px 14px #0007;white-space:nowrap}
 .fp-btn:hover{background:#26382b}.canvas.is-closeup .fp-btn,.scene.is-flying .fp-btn{display:none}.fp-btn svg{width:15px;height:15px}
 .plan-veil{position:absolute;inset:0;z-index:7;background:#0f1611;opacity:0}
-.plan-ground{position:absolute;left:0;top:0;z-index:7;pointer-events:none;overflow:hidden;background:#ece6da;box-shadow:0 12px 40px #0006}.plan-ground img{display:block;width:100%;height:100%}.plan-card{position:absolute;z-index:8;background:#ece6da;border:1px solid #e5c798;box-shadow:0 10px 40px #0007;overflow:hidden;opacity:0}
+.plan-card{position:absolute;z-index:8;background:#ece6da;border:1px solid #e5c798;box-shadow:0 10px 40px #0007;overflow:hidden;opacity:0}
 .plan-card img{display:block;width:100%;height:100%;object-fit:contain}
 .plan-close{position:absolute;top:13px;left:13px;z-index:9;padding:9px 13px;background:#f2ecdf;color:#27372b;border:1px solid #e1c296;border-radius:5px;font-size:12px;box-shadow:0 4px 20px #0004;cursor:pointer}
 @media(max-width:850px){.fp-btn span{display:none}.fp-btn{width:30px;height:30px;min-height:0;padding:0;justify-content:center;border-radius:50%}}
@@ -678,17 +678,7 @@ document.addEventListener('keydown',e=>{
     const maxH=sr.height-170, maxW=sr.width-24;
     let W,H;
     if(maxW/ratio>maxH){H=maxH;W=H*ratio}else{W=maxW;H=W/ratio}
-    let left=(sr.width-W)/2, top=Math.max(50,(sr.height-H)/2-26);
-    if(mapZone!==null){
-      const f=footprintAxes(mapZone);
-      if(f){ /* stay over the building's own footprint, not the middle of the screen */
-        left=f.cx-W/2;
-        top=f.cy-H/2;
-      }
-    }
-    left=Math.max(12,Math.min(sr.width-W-12,left));
-    top=Math.max(50,Math.min(sr.height-H-40,top));
-    return {sr:sr,to:{left:left+'px',top:top+'px',width:W+'px',height:H+'px'}};
+    return {sr:sr,to:{left:(sr.width-W)/2+'px',top:Math.max(50,(sr.height-H)/2-26)+'px',width:W+'px',height:H+'px'}};
   };
 
   /* ---------- draw the units on the plan ---------- */
@@ -725,72 +715,30 @@ document.addEventListener('keydown',e=>{
   }
 
   /* ---------- the building's own spot on the masterplan ---------- */
-  let mapZone=null,groundEl=null;
+  let mapZone=null,mapPlate=null;
   const zoneEl=n=>document.querySelector('.zone[data-zone="'+n+'"]');
   const markerEl=n=>document.querySelector('.marker[data-zone="'+n+'"]');
 
-  /* principal axis, centre and half-extents of a set of points */
-  function axesOf(P){
-    let cx=0,cy=0;P.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=P.length;cy/=P.length;
-    let sxx=0,syy=0,sxy=0;
-    P.forEach(q=>{const dx=q[0]-cx,dy=q[1]-cy;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy});
-    const th=0.5*Math.atan2(2*sxy,sxx-syy);
-    let ux=Math.cos(th),uy=Math.sin(th);
-    if(uy<0){ux=-ux;uy=-uy}              /* keep the far side up */
-    const vx=-uy,vy=ux;
-    let a=0,b=0;
-    P.forEach(q=>{const dx=q[0]-cx,dy=q[1]-cy;a=Math.max(a,Math.abs(dx*ux+dy*uy));b=Math.max(b,Math.abs(dx*vx+dy*vy))});
-    return {cx:cx,cy:cy,ux:ux,uy:uy,a:Math.max(a,1),b:Math.max(b,1),th:Math.atan2(uy,ux)};
-  }
-
-  /* the building's own footprint, in canvas pixels */
-  function footprintAxes(n){
-    const z=zoneEl(n);if(!z)return null;
-    const svg=z.ownerSVGElement;if(!svg)return null;
-    const sr=svg.getBoundingClientRect(),cv=canvas.getBoundingClientRect();
-    const vb=svg.viewBox.baseVal||{width:1435,height:801};
-    const kx=sr.width/(vb.width||1435),ky=sr.height/(vb.height||801);
-    const P=z.getAttribute('points').trim().split(/\s+/).map(t=>t.split(',').map(Number));
-    if(P.length<3)return null;
-    return axesOf(P.map(q=>[sr.left-cv.left+q[0]*kx,sr.top-cv.top+q[1]*ky]));
-  }
-
-  /* the floor plate in the drawing, in image pixels */
-  function plateAxes(key,meta){
-    const P=[];
-    unitsOn(key).forEach(c=>{const sh=PLAN_SHAPES[c];if(!sh)return;sh.poly.forEach(q=>P.push([(q[0]-meta.ox)*meta.scale,(q[1]-meta.oy)*meta.scale]))});
-    if(!P.length)return null;
-    return axesOf(P);
-  }
-
-  /* the floor plan laid on the ground in that footprint, in the masterplan's perspective */
-  function showGround(n,meta,key){
-    hideGround();
-    const f=footprintAxes(n),d=plateAxes(key,meta);
-    if(!f||!d)return;
-    const g=document.createElement('div');g.className='plan-ground';
-    const img=document.createElement('img');img.alt='';img.decoding='sync';img.src=meta.img;
-    img.style.position='absolute';
-    img.style.width=meta.w+'px';img.style.height=meta.h+'px';
-    img.style.left=(d.a-d.cx)+'px';img.style.top=(d.b-d.cy)+'px';
-    img.style.transformOrigin=d.cx+'px '+d.cy+'px';
-    img.style.transform='rotate('+(-d.th)+'rad)';
-    g.appendChild(img);
-    g.style.width=(2*d.a)+'px';g.style.height=(2*d.b)+'px';
-    g.style.transformOrigin='0 0';
-    g.style.transform='translate('+f.cx+'px,'+f.cy+'px) rotate('+f.th+'rad) scale('+(f.a/d.a)+','+(f.b/d.b)+') translate('+(-d.a)+'px,'+(-d.b)+'px)';
-    canvas.appendChild(g);
-    groundEl=g;
+  function raisePlate(n){
+    const z=zoneEl(n);if(!z)return;
+    const p=document.createElementNS(NS,'polygon');
+    p.setAttribute('points',z.getAttribute('points'));
+    p.setAttribute('fill','#ece6da');
+    p.setAttribute('stroke','#e5c798');
+    p.setAttribute('stroke-width','1.5');
+    p.style.pointerEvents='none';
+    p.style.opacity='0';
+    z.parentNode.appendChild(p);
+    mapPlate=p;
     const mk=markerEl(n);if(mk)mk.style.opacity='0';
-    requestAnimationFrame(()=>{try{g.animate([{opacity:0},{opacity:1}],{duration:340,fill:'forwards'})}catch(e){g.style.opacity='1'}});
+    try{p.animate([{opacity:0},{opacity:1}],{duration:360,fill:'forwards'})}catch(e){p.style.opacity='1'}
   }
-  function hideGround(){
-    const g=groundEl;groundEl=null;
+  function dropPlate(){
     const mk=markerEl(mapZone);if(mk)mk.style.opacity='';
-    if(!g)return;
-    try{const a=g.animate([{opacity:1},{opacity:0}],{duration:280,fill:'forwards'});a.finished.then(()=>g.remove()).catch(()=>g.remove())}catch(e){g.remove()}
+    const p=mapPlate;mapPlate=null;
+    if(!p)return;
+    try{const a=p.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'});a.finished.then(()=>p.remove()).catch(()=>p.remove())}catch(e){p.remove()}
   }
-  function raisePlate(n){/* kept for the close-up path: no ground plate there */}
 
   /* ---------- one floor list, two ways in ---------- */
   function floorList(n,onPick){
@@ -846,7 +794,7 @@ document.addEventListener('keydown',e=>{
     planInfo.style.top=(parseFloat(o.to.top)+parseFloat(o.to.height)+12)+'px';
     closeup.style.transition='opacity .35s ease';
     closeup.style.opacity='0';
-    if(mapZone!==null)showGround(n,meta,key);   /* the plan lies on the footprint, in the aerial's perspective */
+    if(mapZone!==null&&!mapPlate)raisePlate(n);   /* the building sinks */
     const giveWay=()=>{floorsLayer.hidden=true;note.textContent='Building '+n+' · '+f+' plan'};
     if(!reducedMotion()){
       const a=planVeil.animate([{opacity:0},{opacity:.72}],{duration:450,fill:'forwards'});
@@ -857,7 +805,6 @@ document.addEventListener('keydown',e=>{
     }
     giveWay();
     planVeil.style.opacity='.72';planCard.style.opacity='1';planInfo.hidden=false;
-    setTimeout(hideGround,reducedMotion()?0:900);
     planClose.textContent='← Back to floors';planClose.hidden=false;
     planOpen=true;planBusy=false;planClose.focus();
   };
@@ -870,7 +817,7 @@ document.addEventListener('keydown',e=>{
     closeup.style.transition='';
     const old=planCard.querySelector('svg');if(old)old.remove();
     __ratio=null;
-    hideGround();
+    dropPlate();
     if(splitOpen){floorsLayer.hidden=false;if(selectedZone)note.textContent='Building '+selectedZone+' · choose a floor'}
     else if(mapZone!==null){floorsLayer.hidden=false;floorsClose.hidden=false;note.textContent='Building '+mapZone+' · choose a floor'}
   };
