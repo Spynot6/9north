@@ -383,9 +383,9 @@ const PLANS = {
 const PROJECTS = {north:'9NORTH — Golden Square'};
 /* 9NORTH: Building names exactly as in the Availability */
 const NORTH_BLD={A:'Building A',B:'Building B',C:'Building C',BS:'Skylight'};
-const NORTH_TYP={'commercial':'Retail','admin':'Administrative','clink - a':'Medical','clinic':'Medical','hotel apartment':'Hotel'};
+const NORTH_TYP={'commercial':'Shop','retail':'Shop','admin':'Administrative','clink - a':'Medical','clinic':'Medical','hotel apartment':'Hotel'};
 /* the four types in the order Ahmed asked for */
-const MODELS=['Retail','Administrative','Medical','Hotel'];
+const MODELS=['Shop','Administrative','Medical','Hotel'];
 const northType=t=>NORTH_TYP[String(t||'').trim().toLowerCase()]||String(t||'').trim();
 const NORTH_FLOOR={'ground':'Ground','first':'First','second':'Second','third':'Third','fourth':'Fourth','roof':'Roof','skylight':'Skylight'};
 const northFloor=f=>NORTH_FLOOR[String(f||'').trim().toLowerCase()]||String(f||'').trim();
@@ -547,7 +547,7 @@ function fillProjects(){
   if(ps.length===1) $('project').value=ps[0];
   fillModels();
 }
-/* Type = column Type in the sheet: Retail / Administrative / Medical / Hotel */
+/* Type = column Type in the sheet, worded for the site: Commercial/Retail -> Shop, Clinic -> Medical, Hotel Apartment -> Hotel, Admin -> Administrative */
 function fillModels(){
   const p=$('project').value;
   const have=uniq(UNITS.filter(u=>!p||u.p===p).map(u=>u.typ));
