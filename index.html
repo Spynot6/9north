@@ -465,9 +465,26 @@ function ensureOpt(sel,val,text){
 function bldChipShow(lab){ /* applied-building chip removed at Ahmed's request; the Building dropdown already shows the building */ }
 function bldChipHide(){ const v=$('view'); if(v) v.classList.remove('is-applied'); }
 function applyBuildingParam(){
-  /* Ahmed's call: arriving from a building's Inventory no longer pre-selects the building.
-     The generator opens with nothing chosen and he picks the building, floor and unit himself. */
-  return;
+  /* Arriving from a building's Inventory on the masterplan (?building=A/B/C/BS or a building number):
+     the generator opens already filtered to that building. No chip, no auto-selected unit - the
+     Building dropdown simply shows the building and the floor and unit lists follow it. */
+  const b=bldParam(); if(!b) return;
+  const lab=NORTH_BLD[b]||b;
+  const known=UNITS.some(u=>u.p==='north'&&(u.b===b||u.view===lab));
+  if(_bDone&&known) return;
+  ensureOpt($('project'),'north',PROJECTS['north']||'9NORTH');
+  $('project').value='north';
+  if(known){
+    fillModels();
+    ensureOpt($('view'),lab,lab);
+    $('view').value=lab; fillLevels();
+    _bDone=true;
+  }else{
+    ensureOpt($('view'),lab,lab);
+    $('view').value=lab;
+    $('level').innerHTML='<option value="">Loading units…</option>';
+    $('unit').innerHTML='<option value="">Loading units…</option>';
+  }
 }
 let UNITS=[], _xlsxP=null;
 function ensureXLSX(){

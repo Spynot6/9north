@@ -344,7 +344,7 @@ if(true){
  invHover.addEventListener('mouseleave',hideInvHoverSoon);
 }
 function syncInvCloseup(){const show=invAvailable(selectedZone)&&!flying;invCloseup.hidden=!show}
-function openPaper(n){if(!invAvailable(n))return;location.href='./?v=6&building='+encodeURIComponent(SHEET_BLD[n]||n);return;paperTitle.textContent='Building '+n;paperSub.textContent=(ZONE_LABELS[n]||'')+' · available units';paperVeil.hidden=false;invHover.hidden=true;paperClose.focus()}
+function openPaper(n){if(!invAvailable(n))return;location.href='./?v='+Date.now()+'&building='+encodeURIComponent(SHEET_BLD[n]||n);return;paperTitle.textContent='Building '+n;paperSub.textContent=(ZONE_LABELS[n]||'')+' · available units';paperVeil.hidden=false;invHover.hidden=true;paperClose.focus()}
 function closePaper(){paperVeil.hidden=true}
 invHover.addEventListener('click',()=>openPaper(invHoverZone));
 invCloseup.addEventListener('click',()=>openPaper(selectedZone));
@@ -568,7 +568,7 @@ async function openPlanOverlay(n,f,card){
  planInfo.innerHTML='';
  const m=splitMeta(n);
  const t=document.createElement('span');t.textContent='Building '+n+' · '+f+(m?' · areas from '+m.area+' m² · price per m² from '+m.price+' EGP':'');planInfo.appendChild(t);
- const q=document.createElement('a');q.href='./?v=5&building='+encodeURIComponent(n);q.textContent='Request a quote ↗';planInfo.appendChild(q);
+ const q=document.createElement('a');q.href='./?v='+Date.now()+'&building='+encodeURIComponent(n);q.textContent='Request a quote ↗';planInfo.appendChild(q);
  const o=overlayTarget(),cr=card.getBoundingClientRect(),sr=o.sr;
  const from={left:(cr.left-sr.left)+'px',top:(cr.top-sr.top)+'px',width:cr.width+'px',height:cr.height+'px'};
  planVeil.hidden=false;planCard.hidden=false;Object.assign(planCard.style,o.to);
