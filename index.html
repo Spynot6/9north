@@ -161,6 +161,10 @@ header{background:transparent;max-width:1320px;margin:auto;padding:28px 28px 20p
 .hero{max-width:1320px;margin:0 auto;padding:48px 28px 44px;display:flex;align-items:center;justify-content:space-between;gap:36px;position:relative;overflow:hidden;color:#fff1df}
 .hero-copy{position:relative;z-index:1}.eyebrow{font-family:Georgia,serif;font-size:11px;letter-spacing:3.5px;color:#f7e2c7;direction:ltr;text-align:left;margin-bottom:12px}.hero h1{font-size:clamp(30px,3.4vw,46px);font-weight:400;letter-spacing:-1.1px;line-height:1.45}.hero h1 span{color:#f7e2c7}.hero p{color:#f7e2c7;font-size:15px;font-weight:400;margin-top:13px}
 .hero-art{width:235px;height:148px;position:relative;margin-inline-end:40px;flex-shrink:0;opacity:.65;direction:ltr}.hero-art:before,.hero-art:after{content:'';position:absolute;inset:0 42px;border:1px solid #f7e2c770;border-radius:110px 110px 0 0;transform:skewY(-12deg)}.hero-art:after{inset:22px 0 -12px 83px;border-color:#f7e2c736}.hero-art i{position:absolute;bottom:0;left:0;width:235px;height:1px;background:linear-gradient(90deg,transparent,#f7e2c780,transparent)}.hero-art i:after{content:'';position:absolute;width:1px;height:110px;background:#f7e2c736;left:107px;bottom:-16px}
+.staleNote{max-width:1320px;margin:0 auto 18px;padding:13px 18px;display:flex;gap:11px;align-items:flex-start;background:#fff4e2;border:1px solid #d4b093;border-inline-start:4px solid #b8863b;border-radius:10px;color:#5f3520;font-size:13px;line-height:1.75;direction:ltr;text-align:left}
+.staleNote[hidden]{display:none}
+.staleNote b{font-weight:600;color:#8a2b1c}
+@media(max-width:520px){.staleNote{margin:0 12px 14px;font-size:12px;padding:11px 13px}}
 .wrap{max-width:1320px;padding:0 28px 20px;grid-template-columns:410px minmax(0,1fr);gap:26px;align-items:start}
 .card{border-radius:14px;padding:28px;border:1px solid #e5ccb5;box-shadow:0 14px 40px #00000012;overflow:hidden}.card h2{font-size:18px;font-weight:600;margin-bottom:22px;display:flex;align-items:center;gap:10px;line-height:1.6}.card h2:before{content:'';width:3px;height:19px;background:var(--gold);border-radius:1px;flex-shrink:0}
 .formcol>.card{border-top:3px solid var(--gold)}.formcol>.card h2{counter-increment:sections}.formcol>.card h2:before{content:'0' counter(sections);font-size:11px;width:24px;height:24px;border:1px solid #d4b093;color:#91292a;background:transparent;display:inline-flex;align-items:center;justify-content:center;letter-spacing:1px;line-height:1;direction:ltr}
@@ -247,6 +251,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
   <div class="brand"><img id="logoImg" alt="Najdar Developments"><span>SALES<br>PORTFOLIO</span></div>
   <div class="sync"><span id="syncTxt">Loading units…</span><button id="refreshBtn" type="button">Refresh</button></div>
 </header>
+<div class="staleNote" id="staleNote" role="status" aria-live="polite" hidden><span aria-hidden="true">&#9888;</span><span><b>Prices may be out of date.</b> <span id="staleTxt"></span></span></div>
 <section class="hero" aria-labelledby="page-title">
   <div class="hero-copy">
     <div class="eyebrow">THE NAJDAR COLLECTION</div>
@@ -480,6 +485,18 @@ function syncLabel(){
   const tm=t?new Date(t):null;
   return tm?tm.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' '+tm.toLocaleDateString('en-GB',{day:'numeric',month:'numeric'}):'';
 }
+function snapshotLabel(){
+  let t=''; try{ t=localStorage.getItem('nd_time'); }catch(e){}
+  if(t){ const d=new Date(t); if(!isNaN(d)) return d.toLocaleDateString('en-GB',{day:'numeric',month:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+  return '19/12/2026 (built-in copy)';
+}
+function showStale(on){
+  const n=$('staleNote'); if(!n) return;
+  if(on){
+    $('staleTxt').textContent='The live sheet could not be read, so this page is showing the saved copy from '+snapshotLabel()+'. Check the sheet or refresh before sending a proposal.';
+    n.hidden=false;
+  } else { n.hidden=true; }
+}
 async function loadUnits(manual){
   if(!UNITS.length){
     let cached=null;
@@ -494,9 +511,11 @@ async function loadUnits(manual){
     setUnits(live);
     try{ localStorage.setItem('nd_units',JSON.stringify(live)); localStorage.setItem('nd_time',new Date().toISOString()); }catch(e){}
     $('syncTxt').textContent='Live from the sheet — '+syncLabel();
+    showStale(false);
     if(manual) toast('Units updated from the sheet.');
   }catch(e){
-    $('syncTxt').textContent='Could not refresh - last saved copy '+syncLabel();
+    $('syncTxt').textContent='Could not refresh';
+    showStale(true);
     if(manual) toast('Could not reach the live sheet. Showing the last saved copy.');
   }
   applyBuildingParam();
