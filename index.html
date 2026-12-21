@@ -474,21 +474,6 @@ function bldParam(){
 function ensureOpt(sel,val,text){
   if(![...sel.options].some(o=>o.value===val)){ const o=document.createElement('option'); o.value=val; o.textContent=text; sel.appendChild(o); }
 }
-let _uDone=false;
-function applyUnitParam(){
-  /* arriving from a unit on the masterplan floor plan: open that exact unit */
-  const code=(new URLSearchParams(location.search)).get('unit');
-  if(!code||_uDone) return;
-  const u=UNITS.find(x=>x.code===code);
-  if(!u){ toast('Unit '+code+' is not in the availability sheet.'); return; }
-  ensureOpt($('project'),'north',PROJECTS['north']||'9NORTH');
-  $('project').value='north'; fillModels();
-  const lab=u.view||NORTH_BLD[u.b]||u.b;
-  ensureOpt($('view'),lab,lab); $('view').value=lab; fillLevels();
-  ensureOpt($('level'),u.level,u.level); $('level').value=u.level; fillCodes();
-  ensureOpt($('unit'),code,code); $('unit').value=code; showUnit();
-  _uDone=true;
-}
 function bldChipShow(lab){ /* applied-building chip removed at Ahmed's request; the Building dropdown already shows the building */ }
 function bldChipHide(){ const v=$('view'); if(v) v.classList.remove('is-applied'); }
 function applyBuildingParam(){
@@ -506,7 +491,7 @@ function ensureXLSX(){
   });
   return _xlsxP;
 }
-function setUnits(list){ UNITS=list; keepSelection(fillProjects); applyBuildingParam(); applyUnitParam(); CMP=CMP.filter(c=>findUnit(c)); renderCmp(); $('saveBar').style.display='none'; }
+function setUnits(list){ UNITS=list; keepSelection(fillProjects); applyBuildingParam(); CMP=CMP.filter(c=>findUnit(c)); renderCmp(); $('saveBar').style.display='none'; }
 function syncLabel(){
   let t=''; try{ t=localStorage.getItem('nd_time'); }catch(e){}
   const tm=t?new Date(t):null;
@@ -531,7 +516,7 @@ async function loadUnits(manual){
     $('syncTxt').textContent='Could not refresh - last saved copy '+syncLabel();
     if(manual) toast('Could not reach the live sheet. Showing the last saved copy.');
   }
-  applyBuildingParam(); applyUnitParam();
+  applyBuildingParam();
   lastLoad=Date.now();
 }
 let lastLoad=0;
@@ -1190,7 +1175,7 @@ $('cmpBtn').addEventListener('click',()=>{
 ['model','view','level','unit','project','area','price','plan','dpDate','disc','cName','cPhone'].forEach(id=>$(id).addEventListener('input',()=>$('saveBar').style.display='none'));
 $('refreshBtn').addEventListener('click',()=>loadUnits(true));
 $('dpDate').valueAsDate=new Date();
-applyBuildingParam(); applyUnitParam();
+applyBuildingParam();
 loadUnits(false);
 </script></body>
 </html>

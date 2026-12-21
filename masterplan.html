@@ -180,7 +180,6 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
 <footer class="paper-footer"><span>9NORTH · building inventory</span><span>AVAILABLE UNITS</span></footer>
 </div>
 </div>
-<script src="4-plans-data.js"></script>
 <script>(function(){function f(e){var t=e.pointerType;if(!t)return;window.__pt=t;document.documentElement.classList.toggle('pt-touch',t==='touch')}document.addEventListener('pointerdown',f,true);document.addEventListener('pointermove',f,true);})();</script><script>
 let zoom=1,selectedZone=null,flying=false;
 const canvas=document.getElementById('canvas'), closeup=document.getElementById('closeupImage'), backPlan=document.getElementById('backPlan'), scene=document.querySelector('.scene'), note=document.getElementById('sceneNote'), veil=document.getElementById('veil'), viewport=document.getElementById('viewport');
@@ -504,12 +503,6 @@ const SPLIT_INFO={commercial:{area:'29',price:'99,000'},hotel:{area:'45',price:'
 let splitOpen=false,splitZone=null,floorsNoteTimer=null;
 window.__planFromSplit=false;
 function splitFloors(n){const c=FLOOR_CATS[ZONE_CAT[n]];return c?c.floors:[]}
-window.splitFloors=function(n){
-  const letter=SHEET_BLD[n]||'';
-  const pages=Object.keys(PLAN_PAGES).filter(k=>k.slice(-(letter.length+1))==='-'+letter).map(k=>PLAN_PAGES[k].floor);
-  const c=FLOOR_CATS[ZONE_CAT[n]];
-  return [...new Set([...pages,...((c&&c.floors)||[])])];
-};
 function splitMeta(n){return SPLIT_INFO[ZONE_CAT[n]]||null}
 function buildSplit(n){
  floorsStack.innerHTML='';
@@ -629,155 +622,5 @@ document.addEventListener('keydown',e=>{
  if(window.__planFromSplit&&planOpen){e.stopPropagation();e.preventDefault();__closePlanOverlay();return}
  if(splitOpen){e.stopPropagation();e.preventDefault();closeSplit()}
 },true);
-</script><script>
-/* ============================================================
-   Building → floors → floor plan → unit → quote
-   The floor list and every unit outline come from 4-plans-data.js,
-   the same data the offer PDF draws. No geometry is invented here.
-   ============================================================ */
-(function(){
-  const NS='http://www.w3.org/2000/svg';
-  const FLOOR_ORDER=['Basement / Skylight','Basement','Ground','First','Second','Third','Fourth','Fifth','Roof','Skylight'];
-  const letterOf=n=>SHEET_BLD[n]||'';
-  const pagesOf=letter=>Object.keys(PLAN_PAGES).filter(k=>k.slice(-(letter.length+1))==='-'+letter);
-  const pageFor=(letter,floor)=>pagesOf(letter).find(k=>PLAN_PAGES[k].floor===floor)||null;
-  const pageOfUnit=code=>{const pu=PLAN_UNITS[code];return pu?String(pu.p)+'-'+code.split('-')[0]:null};
-  const unitsOn=key=>Object.keys(PLAN_SHAPES).filter(c=>pageOfUnit(c)===key);
-
-  /* ---------- floors list ---------- */
-  window.buildSplit=function(n){
-    floorsStack.innerHTML='';
-    const letter=letterOf(n);
-    const pages=pagesOf(letter);
-    const have={};
-    pages.forEach(k=>have[PLAN_PAGES[k].floor]=k);
-    const cat=((typeof FLOOR_CATS!=='undefined'&&FLOOR_CATS[ZONE_CAT[n]])||{}).floors||[];
-    const names=[...new Set([...Object.keys(have),...cat])]
-      .sort((a,b)=>(FLOOR_ORDER.indexOf(a)+99*(FLOOR_ORDER.indexOf(a)<0))-(FLOOR_ORDER.indexOf(b)+99*(FLOOR_ORDER.indexOf(b)<0)));
-    names.forEach(f=>{
-      const key=have[f]||null;
-      const b=document.createElement('button');b.type='button';b.className='fcard';
-      b.setAttribute('aria-disabled',key?'false':'true');
-      if(!key)b.classList.add('is-na');
-      b.innerHTML='<span class="fdot"></span><span class="fl"></span><span class="fm2"></span>';
-      b.querySelector('.fl').textContent=f;
-      const cnt=key?unitsOn(key).length:0;
-      b.querySelector('.fm2').textContent=key?(cnt+(cnt===1?' unit':' units')):'not available yet';
-      b.setAttribute('aria-label','Building '+letter+' - '+f+(key?' - '+cnt+' units':' - plan not available yet'));
-      b.addEventListener('click',e=>{e.stopPropagation();pickFloor(n,f,b,!!key)});
-      floorsStack.appendChild(b);
-    });
-  };
-
-  /* ---------- plan size follows the real page ---------- */
-  let __ratio=null;
-  const __overlayTarget=overlayTarget;
-  overlayTarget=function(){
-    const ratio=__ratio||PLAN_RATIO;
-    const sr=scene.getBoundingClientRect();
-    const maxH=sr.height-170, maxW=sr.width-24;
-    let W,H;
-    if(maxW/ratio>maxH){H=maxH;W=H*ratio}else{W=maxW;H=W/ratio}
-    return {sr:sr,to:{left:(sr.width-W)/2+'px',top:Math.max(50,(sr.height-H)/2-26)+'px',width:W+'px',height:H+'px'}};
-  };
-
-  /* ---------- draw the units on the plan ---------- */
-  function drawUnits(letter,key,meta){
-    const old=planCard.querySelector('svg');if(old)old.remove();
-    const svg=document.createElementNS(NS,'svg');
-    svg.setAttribute('viewBox','0 0 '+meta.w+' '+meta.h);
-    svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-    svg.setAttribute('aria-label','Units on this floor - tap one for its quote');
-    svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:2';
-    const sw=Math.max(2.5,meta.w/500);
-    unitsOn(key).forEach(code=>{
-      const sh=PLAN_SHAPES[code];if(!sh)return;
-      const pts=sh.poly.map(q=>((q[0]-meta.ox)*meta.scale).toFixed(1)+','+((q[1]-meta.oy)*meta.scale).toFixed(1)).join(' ');
-      const poly=document.createElementNS(NS,'polygon');
-      poly.setAttribute('points',pts);
-      poly.setAttribute('fill','rgba(229,199,152,0.16)');
-      poly.setAttribute('stroke','#8c1f22');
-      poly.setAttribute('stroke-width',sw);
-      poly.setAttribute('stroke-linejoin','round');
-      poly.style.cursor='pointer';
-      poly.setAttribute('tabindex','0');
-      poly.setAttribute('role','button');
-      poly.setAttribute('aria-label','Unit '+code+' - open its quote');
-      const tt=document.createElementNS(NS,'title');tt.textContent='Unit '+code;poly.appendChild(tt);
-      poly.addEventListener('pointerenter',()=>poly.setAttribute('fill','rgba(229,199,152,0.6)'));
-      poly.addEventListener('pointerleave',()=>poly.setAttribute('fill','rgba(229,199,152,0.16)'));
-      const go=e=>{e.stopPropagation();location.href='./?v=7&unit='+encodeURIComponent(code)};
-      poly.addEventListener('click',go);
-      poly.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}});
-      svg.appendChild(poly);
-    });
-    planCard.appendChild(svg);
-  }
-
-  /* ---------- open the plan in place of the building ---------- */
-  window.openPlanOverlay=async function(n,f,card){
-    if(planOpen||planBusy)return;
-    const letter=letterOf(n);
-    const key=pageFor(letter,f);
-    const meta=key?PLAN_PAGES[key]:null;
-    if(!meta)return;
-    planBusy=true;window.__planFromSplit=true;
-    zoneTip.hidden=true;invHover.hidden=true;bmenu.hidden=true;
-    __ratio=meta.w/meta.h;
-    planImg.decoding='sync';
-    planImg.src=meta.img;
-    planImg.alt='Floor plan - building '+letter+' - '+f;
-    drawUnits(letter,key,meta);
-    planInfo.innerHTML='';
-    const cnt=unitsOn(key).length;
-    const t=document.createElement('span');
-    t.textContent='Building '+letter+' · '+f+' · '+cnt+(cnt===1?' unit':' units')+' — tap a unit for its quote';
-    planInfo.appendChild(t);
-    const o=overlayTarget();
-    const cr=card?card.getBoundingClientRect():closeup.getBoundingClientRect();
-    const sr=o.sr;
-    const from={left:(cr.left-sr.left)+'px',top:(cr.top-sr.top)+'px',width:cr.width+'px',height:cr.height+'px'};
-    planVeil.hidden=false;planCard.hidden=false;
-    Object.assign(planCard.style,o.to);
-    backPlan.hidden=true;floorsClose.hidden=true;
-    planInfo.style.left='50%';planInfo.style.transform='translateX(-50%)';
-    planInfo.style.top=(parseFloat(o.to.top)+parseFloat(o.to.height)+12)+'px';
-    closeup.style.transition='opacity .35s ease';
-    closeup.style.opacity='0';            /* the building goes away */
-    if(!reducedMotion()){
-      const a=planVeil.animate([{opacity:0},{opacity:.72}],{duration:450,fill:'forwards'});
-      const c=planCard.animate([Object.assign({opacity:0},from),Object.assign({opacity:1},o.to)],{duration:620,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
-      const ia=planInfo.animate([{opacity:0},{opacity:1}],{duration:350,delay:260,fill:'backwards'});
-      try{await Promise.all([a.finished,c.finished,ia.finished])}catch(e){}
-      a.commitStyles();c.commitStyles();a.cancel();c.cancel();ia.cancel();
-    }
-    planVeil.style.opacity='.72';planCard.style.opacity='1';planInfo.hidden=false;
-    planClose.textContent='← Back to floors';planClose.hidden=false;
-    planOpen=true;planBusy=false;planClose.focus();
-  };
-
-  /* ---------- closing the plan brings the building back ---------- */
-  const __close=window.__closePlanOverlay;
-  window.__closePlanOverlay=async function(){
-    await __close();
-    closeup.style.opacity='';
-    closeup.style.transition='';
-    const old=planCard.querySelector('svg');if(old)old.remove();
-    __ratio=null;
-  };
-
-  /* ---------- Inventory now leads to the floor list ---------- */
-  window.openPaper=async function(n){
-    if(!invAvailable(n))return;
-    invHover.hidden=true;bmenu.hidden=true;paperVeil.hidden=true;
-    if(!canvas.classList.contains('is-closeup')||selectedZone!==n){
-      await cinematicToZone(n);
-      await new Promise(r=>setTimeout(r,reducedMotion()?0:240));
-    }
-    openSplit(n);
-  };
-})();
-</script>
-</body>
-</body></html>
+</script></body></html>
 
