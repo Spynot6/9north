@@ -778,9 +778,7 @@ document.addEventListener('keydown',e=>{
     g.appendChild(img);
     g.style.width=(2*d.a)+'px';g.style.height=(2*d.b)+'px';
     g.style.transformOrigin='0 0';
-    /* one uniform scale: the drawn plate keeps its proportions and covers the same ground area as the footprint */
-    const k=Math.sqrt((f.a*f.b)/(d.a*d.b));
-    g.style.transform='translate('+f.cx+'px,'+f.cy+'px) rotate('+f.th+'rad) scale('+k+') translate('+(-d.a)+'px,'+(-d.b)+'px)';
+    g.style.transform='translate('+f.cx+'px,'+f.cy+'px) rotate('+f.th+'rad) scale('+(f.a/d.a)+','+(f.b/d.b)+') translate('+(-d.a)+'px,'+(-d.b)+'px)';
     canvas.appendChild(g);
     groundEl=g;
     const mk=markerEl(n);if(mk)mk.style.opacity='0';
