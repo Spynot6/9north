@@ -714,57 +714,7 @@ document.addEventListener('keydown',e=>{
     planCard.appendChild(svg);
   }
 
-  /* ---------- the building's own spot on the masterplan ---------- */
-  let mapZone=null,mapPlate=null;
-  const zoneEl=n=>document.querySelector('.zone[data-zone="'+n+'"]');
-  const markerEl=n=>document.querySelector('.marker[data-zone="'+n+'"]');
-
-  function raisePlate(n){
-    const z=zoneEl(n);if(!z)return;
-    const p=document.createElementNS(NS,'polygon');
-    p.setAttribute('points',z.getAttribute('points'));
-    p.setAttribute('fill','#ece6da');
-    p.setAttribute('stroke','#e5c798');
-    p.setAttribute('stroke-width','1.5');
-    p.style.pointerEvents='none';
-    p.style.opacity='0';
-    z.parentNode.appendChild(p);
-    mapPlate=p;
-    const mk=markerEl(n);if(mk)mk.style.opacity='0';
-    try{p.animate([{opacity:0},{opacity:1}],{duration:360,fill:'forwards'})}catch(e){p.style.opacity='1'}
-  }
-  function dropPlate(){
-    const mk=markerEl(mapZone);if(mk)mk.style.opacity='';
-    const p=mapPlate;mapPlate=null;
-    if(!p)return;
-    try{const a=p.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'});a.finished.then(()=>p.remove()).catch(()=>p.remove())}catch(e){p.remove()}
-  }
-
-  /* ---------- one floor list, two ways in ---------- */
-  function floorList(n,onPick){
-    floorsStack.innerHTML='';
-    const letter=letterOf(n),pages=pagesOf(letter),have={};
-    pages.forEach(k=>have[PLAN_PAGES[k].floor]=k);
-    const cat=((typeof FLOOR_CATS!=='undefined'&&FLOOR_CATS[ZONE_CAT[n]])||{}).floors||[];
-    const names=[...new Set([...Object.keys(have),...cat])]
-      .sort((a,b)=>(FLOOR_ORDER.indexOf(a)+99*(FLOOR_ORDER.indexOf(a)<0))-(FLOOR_ORDER.indexOf(b)+99*(FLOOR_ORDER.indexOf(b)<0)));
-    names.forEach(f=>{
-      const key=have[f]||null;
-      const b=document.createElement('button');b.type='button';b.className='fcard';
-      b.setAttribute('aria-disabled',key?'false':'true');
-      if(!key)b.classList.add('is-na');
-      b.innerHTML='<span class="fdot"></span><span class="fl"></span><span class="fm2"></span>';
-      b.querySelector('.fl').textContent=f;
-      const cnt=key?unitsOn(key).length:0;
-      b.querySelector('.fm2').textContent=key?(cnt+(cnt===1?' unit':' units')):'not available yet';
-      b.setAttribute('aria-label','Building '+n+' - '+f+(key?' - '+cnt+' units':' - plan not available yet'));
-      b.addEventListener('click',e=>{e.stopPropagation();if(!key)return;onPick(n,f,b,key)});
-      floorsStack.appendChild(b);
-    });
-  }
-  window.buildSplit=function(n){floorList(n,(nn,f,card)=>openPlanOverlay(nn,f,card))};
-
-  /* ---------- open the plan in the building's place ---------- */
+  /* ---------- open the plan in place of the building ---------- */
   window.openPlanOverlay=async function(n,f,card){
     if(planOpen||planBusy)return;
     const letter=letterOf(n);
@@ -784,17 +734,16 @@ document.addEventListener('keydown',e=>{
     t.textContent='Building '+n+' · '+f+' · '+cnt+(cnt===1?' unit':' units')+' — tap a unit for its quote';
     planInfo.appendChild(t);
     const o=overlayTarget();
+    const cr=card?card.getBoundingClientRect():closeup.getBoundingClientRect();
     const sr=o.sr;
-    const src=card?card.getBoundingClientRect():(zoneEl(n)?zoneEl(n).getBoundingClientRect():closeup.getBoundingClientRect());
-    const from={left:(src.left-sr.left)+'px',top:(src.top-sr.top)+'px',width:src.width+'px',height:src.height+'px'};
+    const from={left:(cr.left-sr.left)+'px',top:(cr.top-sr.top)+'px',width:cr.width+'px',height:cr.height+'px'};
     planVeil.hidden=false;planCard.hidden=false;
     Object.assign(planCard.style,o.to);
     backPlan.hidden=true;floorsClose.hidden=true;
     planInfo.style.left='50%';planInfo.style.transform='translateX(-50%)';
     planInfo.style.top=(parseFloat(o.to.top)+parseFloat(o.to.height)+12)+'px';
     closeup.style.transition='opacity .35s ease';
-    closeup.style.opacity='0';
-    if(mapZone!==null&&!mapPlate)raisePlate(n);   /* the building sinks */
+    closeup.style.opacity='0';            /* the building goes away */
     const giveWay=()=>{floorsLayer.hidden=true;note.textContent='Building '+n+' · '+f+' plan'};
     if(!reducedMotion()){
       const a=planVeil.animate([{opacity:0},{opacity:.72}],{duration:450,fill:'forwards'});
@@ -817,40 +766,21 @@ document.addEventListener('keydown',e=>{
     closeup.style.transition='';
     const old=planCard.querySelector('svg');if(old)old.remove();
     __ratio=null;
-    dropPlate();
     if(splitOpen){floorsLayer.hidden=false;if(selectedZone)note.textContent='Building '+selectedZone+' · choose a floor'}
-    else if(mapZone!==null){floorsLayer.hidden=false;floorsClose.hidden=false;note.textContent='Building '+mapZone+' · choose a floor'}
   };
 
-  /* ---------- Inventory: floors on the masterplan, then the plan in the building's place ---------- */
-  function openMapFloors(n){
-    mapZone=n;
-    floorList(n,(nn,f,card)=>{Array.from(floorsStack.children).forEach(c=>c.classList.toggle('is-active',c===card));openPlanOverlay(nn,f,null)});
-    floorsLayer.hidden=false;floorsClose.hidden=false;
-    note.textContent='Building '+n+' · choose a floor';
-  }
+  /* ---------- Inventory now leads to the floor list ---------- */
   window.openPaper=async function(n){
     if(!invAvailable(n))return;
     invHover.hidden=true;bmenu.hidden=true;paperVeil.hidden=true;
-    if(canvas.classList.contains('is-closeup')||selectedZone!==null){
-      showMasterplan();
-      await new Promise(r=>setTimeout(r,reducedMotion()?0:420));
+    if(!canvas.classList.contains('is-closeup')||selectedZone!==n){
+      await cinematicToZone(n);
+      await new Promise(r=>setTimeout(r,reducedMotion()?0:240));
     }
-    openMapFloors(n);
+    openSplit(n);
   };
-  /* back to the masterplan drops the floor list */
-  floorsClose.addEventListener('click',()=>{
-    if(mapZone===null||splitOpen||planOpen)return;
-    mapZone=null;floorsLayer.hidden=true;floorsClose.hidden=true;
-    note.textContent=defaultNote;
-  });
-  document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||planOpen||splitOpen||mapZone===null)return;
-    e.stopPropagation();e.preventDefault();
-    mapZone=null;floorsLayer.hidden=true;floorsClose.hidden=true;
-    note.textContent=defaultNote;
-  },true);
 })();
 </script>
+</body>
 </body></html>
 
