@@ -767,7 +767,7 @@ document.addEventListener('keydown',e=>{
   function showGround(n,meta,key){
     hideGround();
     const f=footprintAxes(n),d=plateAxes(key,meta);
-    if(!f||!d)return Promise.resolve();
+    if(!f||!d)return;
     const g=document.createElement('div');g.className='plan-ground';
     const img=document.createElement('img');img.alt='';img.decoding='sync';img.src=meta.img;
     img.style.position='absolute';
@@ -783,12 +783,6 @@ document.addEventListener('keydown',e=>{
     groundEl=g;
     const mk=markerEl(n);if(mk)mk.style.opacity='0';
     requestAnimationFrame(()=>{try{g.animate([{opacity:0},{opacity:1}],{duration:340,fill:'forwards'})}catch(e){g.style.opacity='1'}});
-    /* wait for the sheet to actually decode, so the plan is on the ground before it grows */
-    return new Promise(res=>{
-      if(img.complete&&img.naturalWidth){res();return}
-      let done=false;const fin=()=>{if(done)return;done=true;res()};
-      img.addEventListener('load',fin);img.addEventListener('error',fin);setTimeout(fin,700);
-    });
   }
   function hideGround(){
     const g=groundEl;groundEl=null;
@@ -845,11 +839,6 @@ document.addEventListener('keydown',e=>{
     const sr=o.sr;
     const src=card?card.getBoundingClientRect():(zoneEl(n)?zoneEl(n).getBoundingClientRect():closeup.getBoundingClientRect());
     const from={left:(src.left-sr.left)+'px',top:(src.top-sr.top)+'px',width:src.width+'px',height:src.height+'px'};
-    /* the plan lies on the footprint first, then it grows out of that spot */
-    if(mapZone!==null){
-      const p=showGround(n,meta,key);
-      if(!reducedMotion()){await p;await new Promise(r=>setTimeout(r,430))}
-    }
     planVeil.hidden=false;planCard.hidden=false;
     Object.assign(planCard.style,o.to);
     backPlan.hidden=true;floorsClose.hidden=true;
@@ -857,6 +846,7 @@ document.addEventListener('keydown',e=>{
     planInfo.style.top=(parseFloat(o.to.top)+parseFloat(o.to.height)+12)+'px';
     closeup.style.transition='opacity .35s ease';
     closeup.style.opacity='0';
+    if(mapZone!==null)showGround(n,meta,key);   /* the plan lies on the footprint, in the aerial's perspective */
     const giveWay=()=>{floorsLayer.hidden=true;note.textContent='Building '+n+' · '+f+' plan'};
     if(!reducedMotion()){
       const a=planVeil.animate([{opacity:0},{opacity:.72}],{duration:450,fill:'forwards'});
@@ -867,7 +857,7 @@ document.addEventListener('keydown',e=>{
     }
     giveWay();
     planVeil.style.opacity='.72';planCard.style.opacity='1';planInfo.hidden=false;
-    setTimeout(hideGround,reducedMotion()?0:1100);
+    setTimeout(hideGround,reducedMotion()?0:900);
     planClose.textContent='← Back to floors';planClose.hidden=false;
     planOpen=true;planBusy=false;planClose.focus();
   };
