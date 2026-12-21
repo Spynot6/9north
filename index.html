@@ -297,14 +297,6 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
     <div class="hint">Delivery 3 years after the contract; maintenance is due 6 months before delivery.</div>
   </div>
   <div class="card">
-    <h2>Client details</h2>
-    <div class="row2">
-      <div><label for="cName">Client name</label><input id="cName" maxlength="45" type="text" placeholder="Client name on the proposal"></div>
-      <div><label for="cPhone">Client mobile</label><input id="cPhone" maxlength="22" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-    </div>
-    <div class="offerline" id="offerLine"></div>
-    <button class="btn2" id="cmpBtn" type="button">Add unit to comparison (up to 3)</button>
-    <div class="chips" id="chips"></div>
     <button class="btn" id="exportBtn" type="button">Export proposal PDF PDF</button>
     <a class="btn" id="saveBar" target="_blank" rel="noopener">Open / save the PDF</a>
   </div>
@@ -403,7 +395,7 @@ const pct = p => (p*100).toFixed(3).replace(/\.?0+$/,'') + '%';
 const dstr = d => String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 function addMonths(d,m){ const x=new Date(d), day=x.getDate(); x.setDate(1); x.setMonth(x.getMonth()+m); const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate(); x.setDate(Math.min(day,last)); return x; }
 function toast(m,ms){ const t=$('toast'); t.textContent=m; t.style.opacity=1; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity=0,ms||3500); }
-$('offerLine').textContent = 'Proposal no.: '+OFFER_NO+' · Issue date: '+dstr(ISSUED)+' · Valid until: '+EXPIRES.toLocaleString('en-GB',{timeZone:'Africa/Cairo'});
+const _ol=$('offerLine'); if(_ol) _ol.textContent = 'Proposal no.: '+OFFER_NO+' · Issue date: '+dstr(ISSUED)+' · Valid until: '+EXPIRES.toLocaleString('en-GB',{timeZone:'Africa/Cairo'});
 
 /* ============ Loading units: live from the sheet, with the saved copy as fallback ============ */
 const num = v => { const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; };
@@ -826,7 +818,7 @@ let CMP=[];
 function findUnit(code){ return UNITS.find(u=>u.code===code); }
 function renderCmp(){
   const box=$('cmpCard');
-  if(!CMP.length){ box.style.display='none'; $('chips').innerHTML=''; return; }
+  if(!CMP.length){ if(box) box.style.display='none'; const _ch=$('chips'); if(_ch) _ch.innerHTML=''; return; }
   box.style.display='block';
   $('chips').innerHTML=CMP.map(c=>`<span class="chip">${c}<button type="button" data-c="${c}" title="Remove">×</button></span>`).join('');
   $('chips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ CMP=CMP.filter(x=>x!==b.dataset.c); renderCmp(); }));
@@ -1165,14 +1157,14 @@ $('project').addEventListener('change',()=>{ if($('project').value!=='north') bl
 $('level').addEventListener('change',fillCodes);
 $('unit').addEventListener('change',showUnit);
 $('searchBtn').addEventListener('click',doSearch);
-$('cmpBtn').addEventListener('click',()=>{
+const _cb=$('cmpBtn'); if(_cb) _cb.addEventListener('click',()=>{
   const u=cur(); if(!u){ toast('Choose a unit first.'); return; }
   if(CMP.includes(u.code)){ toast('This unit is already in the comparison.'); return; }
   if(CMP.length>=3){ toast('Comparison is limited to 3 units.'); return; }
   CMP.push(u.code); renderCmp();
 });
 ['plan','dpDate','disc'].forEach(id=>$(id).addEventListener('input',()=>{ const u=cur(); if(u){ $('netPrice').value=discPct()>0?fmt(u.total*(1-discPct())):''; } renderTable(); if(CMP.length) renderCmp(); }));
-['model','view','level','unit','project','area','price','plan','dpDate','disc','cName','cPhone'].forEach(id=>$(id).addEventListener('input',()=>$('saveBar').style.display='none'));
+['model','view','level','unit','project','area','price','plan','dpDate','disc'].forEach(id=>$(id).addEventListener('input',()=>$('saveBar').style.display='none'));
 $('refreshBtn').addEventListener('click',()=>loadUnits(true));
 $('dpDate').valueAsDate=new Date();
 applyBuildingParam();
