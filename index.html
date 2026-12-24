@@ -340,7 +340,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
 <div id="toast" role="status"></div>
 <script>
 /* Load data files with the same version as the page (?v=) so the cache does not serve stale data */
-(function(){ var v='24'; try{ v=new URLSearchParams(location.search).get('v')||v; }catch(e){}
+(function(){ var v='25'; try{ var q=new URLSearchParams(location.search); v=q.get('v')||q.get('deploy')||v; }catch(e){}
   document.write('<scr'+'ipt src="2-units-data.js?v='+v+'"><\/scr'+'ipt>');
   document.write('<scr'+'ipt src="4-plans-data.js?v='+v+'"><\/scr'+'ipt>');
 })();
