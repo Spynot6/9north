@@ -1018,8 +1018,9 @@ async function planPageData(u){
       Object.keys(PLAN_OUTDOOR).forEach(function(code){
         const o=PLAN_OUTDOOR[code];
         if(!o||o.p!==pu.p||!o.poly||o.poly.length<3) return;
+        const op=o.poly.map(function(q){ return [(q[0]-ox)*sc,(q[1]-oy)*sc]; });
         g.beginPath();
-        o.poly.map(toC).forEach(function(q,i){ if(i) g.lineTo(q[0],q[1]); else g.moveTo(q[0],q[1]); });
+        op.map(toC).forEach(function(q,i){ if(i) g.lineTo(q[0],q[1]); else g.moveTo(q[0],q[1]); });
         g.closePath();
         g.fillStyle='rgba(26,122,109,0.20)'; g.fill();
         g.lineWidth=Math.max(1.5,0.5*pxmm); g.strokeStyle='#1A7A6D'; g.lineJoin='round'; g.stroke();
