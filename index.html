@@ -1070,25 +1070,26 @@ function drawPlanPage(doc,W,H,u,d){
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(MUT);
   doc.text('The red mark shows the unit on the whole floor plan. Plan not to scale.',ix,iy+ih+14);
 }
-function loadKitImage(src){
-  return new Promise((res,rej)=>{
-    const im=new Image();
-    im.onload=()=>res(im);
-    im.onerror=()=>rej(new Error('could not load '+src));
-    let u=src;
-    try{ const q=new URLSearchParams(location.search), v=q.get('v')||q.get('deploy'); if(v) u=src+(src.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(v); }catch(e){}
-    im.src=u;
-  });
+function kitURL(src){
+  let u=src;
+  try{ const q=new URLSearchParams(location.search), v=q.get('v')||q.get('deploy'); if(v) u=src+(src.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(v); }catch(e){}
+  return u;
 }
-function addKitPage(doc,src,W,H,im){
-  const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight;
-  c.getContext('2d').drawImage(im,0,0);
-  doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H);
+/* Load a sales-kit page as its ORIGINAL bytes. The PDF then embeds the file untouched.
+   The old path drew the image into a canvas and re-encoded it at 0.92, and that second
+   JPEG generation is what made the map page look soft in the exported PDF. */
+async function loadKitImage(src){
+  const r=await fetch(kitURL(src),{cache:'force-cache'});
+  if(!r.ok) throw new Error('could not load '+src);
+  const b=await r.blob();
+  return await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>rej(new Error('could not read '+src)); fr.readAsDataURL(b); });
 }
-function addCoverPage(doc,W,H,im){
-  const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight;
-  c.getContext('2d').drawImage(im,0,0);
-  doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H);
+function kitFmt(d){ return String(d).slice(0,20).indexOf('image/png')>=0?'PNG':'JPEG'; }
+function addKitPage(doc,src,W,H,durl){
+  doc.addImage(durl,kitFmt(durl),0,0,W,H);
+}
+function addCoverPage(doc,W,H,durl){
+  doc.addImage(durl,kitFmt(durl),0,0,W,H);
   const cfg=CONFIG.OFFER_COVER||{}, cx=W/2, cy=H*0.40, r=24;
   doc.setGState(new doc.GState({opacity:0.95}));
   doc.setFillColor(255,255,255); doc.circle(cx,cy,r,'F');
