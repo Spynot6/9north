@@ -768,7 +768,7 @@ function renderPlan(){
     $('unit').value=c; showUnit();
     toast('Unit selected '+c);
   }));
-  const n=wrap.querySelectorAll('.pbox').length;
+  const n=(typeof UNITS!=='undefined')?UNITS.filter(u=>u.b===b&&u.level===f).length:wrap.querySelectorAll('.pbox').length;
   note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} units available on this floor${meta.extra?' · '+meta.extra:''}</span><span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
 }
 
