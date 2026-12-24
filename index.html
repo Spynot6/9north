@@ -1013,6 +1013,18 @@ async function planPageData(u){
     const ov=document.createElement('canvas'); ov.width=OW; ov.height=OH;
     const g=ov.getContext('2d');
     const toC=function(q){ return [(q[0]-cx0)*k,(q[1]-cy0)*k]; };
+    /* outdoor areas for this floor, same teal as the live plan */
+    if(typeof PLAN_OUTDOOR!=='undefined'){
+      Object.keys(PLAN_OUTDOOR).forEach(function(code){
+        const o=PLAN_OUTDOOR[code];
+        if(!o||o.p!==pu.p||!o.poly||o.poly.length<3) return;
+        g.beginPath();
+        o.poly.map(toC).forEach(function(q,i){ if(i) g.lineTo(q[0],q[1]); else g.moveTo(q[0],q[1]); });
+        g.closePath();
+        g.fillStyle='rgba(26,122,109,0.20)'; g.fill();
+        g.lineWidth=Math.max(1.5,0.5*pxmm); g.strokeStyle='#1A7A6D'; g.lineJoin='round'; g.stroke();
+      });
+    }
     let ax=0, ay=0;
     if(poly){
       g.beginPath();
@@ -1083,7 +1095,7 @@ function drawPlanPage(doc,W,H,u,d){
   doc.setTextColor(INK); doc.setFont('helvetica','bold'); doc.setFontSize(11);
   doc.text('Unit '+u.code+' — '+d.bld+' · '+flOf(d.floor),ix,iy+ih+8);
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(MUT);
-  doc.text('The red mark shows the unit on the whole floor plan. Plan not to scale.',ix,iy+ih+14);
+  doc.text('Red marks the unit; teal marks the outdoor areas on this floor. Plan not to scale.',ix,iy+ih+14);
 }
 function kitURL(src){
   let u=src;
