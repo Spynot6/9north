@@ -1075,7 +1075,9 @@ function loadKitImage(src){
     const im=new Image();
     im.onload=()=>res(im);
     im.onerror=()=>rej(new Error('could not load '+src));
-    im.src=src;
+    let u=src;
+    try{ const q=new URLSearchParams(location.search), v=q.get('v')||q.get('deploy'); if(v) u=src+(src.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(v); }catch(e){}
+    im.src=u;
   });
 }
 function addKitPage(doc,src,W,H,im){
