@@ -136,6 +136,13 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#91292A">
+<style id="depthFx">
+/* masterplan depth: the render and the zone overlay separate slightly under the pointer */
+#canvas{--px:0;--py:0;background:#0f1611}
+#canvas .master-image{transform:translate3d(calc(var(--px)*7px),calc(var(--py)*7px),0) scale(1.012);transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
+#canvas svg{transform:translate3d(calc(var(--px)*-2.5px),calc(var(--py)*-2.5px),0);transition:transform .28s cubic-bezier(.22,.61,.36,1);will-change:transform}
+@media (prefers-reduced-motion:reduce){#canvas .master-image,#canvas svg{transform:none!important;transition:none!important}}
+</style>
 </head><body><div id="pwGate" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
   <form class="pwcard" id="pwForm" novalidate>
     <div class="pwbrand">NAJDAR <span>DEVELOPMENTS</span></div>
@@ -619,5 +626,48 @@ document.addEventListener('keydown',e=>{
  if(window.__planFromSplit&&planOpen){e.stopPropagation();e.preventDefault();__closePlanOverlay();return}
  if(splitOpen){e.stopPropagation();e.preventDefault();closeSplit()}
 },true);
-</script></body></html>
+</script><script id="depthFxScript">
+(function(){
+  var c=document.getElementById('canvas'), scene=document.querySelector('.scene');
+  if(!c||!scene) return;
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var tx=0,ty=0,cx=0,cy=0,raf=0,mode='idle',t0=0;
+  function paint(){
+    c.style.setProperty('--px',cx.toFixed(4));
+    c.style.setProperty('--py',cy.toFixed(4));
+  }
+  function tick(){
+    raf=0;
+    if(document.hidden || c.classList.contains('is-closeup')){ return; }
+    var k=0.14;
+    if(mode==='drift'){
+      var t=performance.now()/1000;
+      tx=Math.sin(t*0.55)*0.42;
+      ty=Math.cos(t*0.41)*0.34;
+    }
+    cx+=(tx-cx)*k; cy+=(ty-cy)*k;
+    paint();
+    if(mode==='drift' || Math.abs(tx-cx)>0.0015 || Math.abs(ty-cy)>0.0015){ raf=requestAnimationFrame(tick); }
+  }
+  function kick(){ if(!raf) raf=requestAnimationFrame(tick); }
+  scene.addEventListener('pointermove',function(e){
+    if(e.pointerType==='touch'){ return; }
+    var r=scene.getBoundingClientRect();
+    if(!r.width||!r.height) return;
+    mode='pointer';
+    tx=((e.clientX-r.left)/r.width-0.5)*2;
+    ty=((e.clientY-r.top)/r.height-0.5)*2;
+    tx=Math.max(-1,Math.min(1,tx)); ty=Math.max(-1,Math.min(1,ty));
+    kick();
+  },{passive:true});
+  scene.addEventListener('pointerleave',function(){ if(mode==='pointer'){ mode='idle'; tx=0; ty=0; kick(); } });
+  function startDrift(){ if(mode!=='pointer'){ mode='drift'; kick(); } }
+  function stopDrift(){ if(mode==='drift'){ mode='idle'; tx=0; ty=0; kick(); } }
+  if(window.matchMedia && matchMedia('(hover: none)').matches){ startDrift(); }
+  else { scene.addEventListener('pointerdown',function(e){ if(e.pointerType==='touch') startDrift(); },{passive:true}); }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ if(mode==='drift') kick(); } });
+  window.masterplanDepth={mode:function(){return mode;},set:function(x,y){mode='pointer';tx=x;ty=y;kick();}};
+})();
+</script>
+</body></html>
 
