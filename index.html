@@ -1044,7 +1044,7 @@ async function planPageData(u){
     if(poly){
       const xs=poly.map(function(q){return q[0]}), ys=poly.map(function(q){return q[1]});
       const bx0=Math.min.apply(null,xs), bx1=Math.max.apply(null,xs), by0=Math.min.apply(null,ys), by1=Math.max.apply(null,ys);
-      ax=(bx0+bx1)/2; ay=(by0+by1)/2;
+      const pc=toC([(bx0+bx1)/2,(by0+by1)/2]); ax=pc[0]; ay=pc[1];
       const p1=toC([bx0,by0]), p2=toC([bx1,by1]);
       bL=p1[0]; bR=p2[0]; bTop=p1[1]; bBot=p2[1];
     } else {
@@ -1071,7 +1071,13 @@ async function planPageData(u){
             iw:iw, ih:ih, portrait:portrait, floor:meta.floor, bld:NORTH_BLD[u.b]||u.b};
   }catch(e){ return null; }
 }
-function flOf(f){ const a=String(f).split(' / ')[0].trim(); return /basement/i.test(a)? a : a+' floor'; }
+const FL_EN={'أرضي':'Ground','أول':'First','ثاني':'Second','ثالث':'Third','رابع':'Fourth','خامس':'Fifth','بدروم':'Basement','سكاي لايت':'Skylight','روف':'Roof'};
+function flOf(f){
+  const parts=String(f).split(' / ').map(function(x){ return FL_EN[x.trim()]||x.trim(); }).filter(Boolean);
+  const a=parts[0]||'';
+  if(/basement/i.test(a)) return parts.join(' / ');
+  return parts.join(' / ')+' floor';
+}
 function drawPlanPage(doc,W,H,u,d){
   const RED='#91292A',INK='#2B1B1B',MUT='#7A6B62';
   doc.setFillColor('#F3ECE3'); doc.rect(0,0,W,H,'F');
