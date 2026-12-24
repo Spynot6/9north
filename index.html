@@ -118,6 +118,9 @@ tr.tot td{background:var(--red);color:#fff;font-weight:600}
 .pbox.on{border:0;background:transparent}
 .pshape{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
 .pshape polygon{fill:rgba(145,41,42,.26);stroke:rgba(145,41,42,.9);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pod{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.pod polygon{fill:rgba(26,122,109,.20);stroke:rgba(26,122,109,.95);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pod text{fill:#0F5F55;font-family:'Readex Pro',sans-serif;font-weight:600;font-size:26px;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:6px}
 .pbox:after{content:attr(data-c);position:absolute;top:100%;right:0;margin-top:4px;background:var(--ink);color:#fff;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;z-index:5;font-family:'Readex Pro',sans-serif;transform:scale(var(--psc,1));transform-origin:top right}
 .pbox:hover:after,.pbox.on:after{opacity:1}
 .planTools{position:absolute;top:10px;left:10px;z-index:6;display:flex;gap:6px;flex-direction:column}
@@ -749,13 +752,26 @@ function renderPlan(){
     const st=`left:${Math.max(0,px/meta.w*100).toFixed(3)}%;top:${Math.max(0,py/meta.h*100).toFixed(3)}%;width:${(pu.w*sc/meta.w*100).toFixed(3)}%;height:${(pu.h*sc/meta.h*100).toFixed(3)}%`;
     return `<div class="pbox${c===sel?' on':''}" data-c="${c}" style="${st}" title="${c} — ${u.typ} — ${unitArea(u)} m²"></div>`;
   }).join('');
+  let od='';
+  if(typeof PLAN_OUTDOOR!=='undefined'){
+    const ods=Object.keys(PLAN_OUTDOOR).filter(c=>PLAN_OUTDOOR[c].p===pageNo);
+    if(ods.length){
+      const inner=ods.map(c=>{
+        const o=PLAN_OUTDOOR[c];
+        const pts=o.poly.map(([x,y])=>`${((x-meta.ox)*sc).toFixed(1)},${((y-meta.oy)*sc).toFixed(1)}`).join(' ');
+        const gx=o.poly.reduce((t,q)=>t+q[0],0)/o.poly.length, gy=o.poly.reduce((t,q)=>t+q[1],0)/o.poly.length;
+        return `<polygon points="${pts}"/><text x="${((gx-meta.ox)*sc).toFixed(1)}" y="${((gy-meta.oy)*sc).toFixed(1)}">${o.m2.toFixed(1)} m²</text>`;
+      }).join('');
+      od=`<svg class="pod" width="${meta.w}" height="${meta.h}" viewBox="0 0 ${meta.w} ${meta.h}">${inner}</svg>`;
+    }
+  }
   let shape='';
   const sh=sel&&typeof PLAN_SHAPES!=='undefined'&&PLAN_SHAPES[sel];
   if(sh&&sh.p===pageNo){
     const pts=sh.poly.map(([x,y])=>`${((x-meta.ox)*sc).toFixed(1)},${((y-meta.oy)*sc).toFixed(1)}`).join(' ');
     shape=`<svg class="pshape" width="${meta.w}" height="${meta.h}" viewBox="0 0 ${meta.w} ${meta.h}"><polygon points="${pts}"/></svg>`;
   }
-  wrap.innerHTML=`<div class="planStage" id="planStage" style="width:${meta.w}px;height:${meta.h}px"><img src="${meta.img}" alt="Plan ${meta.floor} — ${NORTH_BLD[b]||b}">${shape}${boxes}</div>`;
+  wrap.innerHTML=`<div class="planStage" id="planStage" style="width:${meta.w}px;height:${meta.h}px"><img src="${meta.img}" alt="Plan ${meta.floor} — ${NORTH_BLD[b]||b}">${od}${shape}${boxes}</div>`;
   if(tools) tools.style.display='flex';
   const isNew=PLAN_ST.key!==key;
   if(isNew||!PLAN_ST.w){ PLAN_ST.key=key; PLAN_ST.w=meta.w; PLAN_ST.h=meta.h; planFitView(); }
