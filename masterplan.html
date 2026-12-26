@@ -131,6 +131,19 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
 #pwGate.bad .pwerr{display:block}
 #pwGate.bad input{border-color:#91292A}
 @media (max-width:420px){#pwGate{padding:14px}#pwGate .pwcard{padding:22px 18px}#pwGate h1{font-size:18px}#pwGate p.pwsub{margin-bottom:14px}}
+
+/* ---- 3D massing view (added Dec 26) ---- */
+#m3d{position:absolute;inset:0;z-index:30;background:radial-gradient(130% 95% at 50% 0%,#25332a 0%,#111a13 62%,#0d1310 100%);direction:ltr;touch-action:none;overscroll-behavior:contain}
+#m3d[hidden]{display:none!important}
+#m3dCanvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#m3dClose{position:absolute;top:14px;left:13px;z-index:2;padding:10px 15px;background:#f2ecdf;color:#27372b;border:1px solid #e1c296;border-radius:5px;font-size:12px;min-height:44px;box-shadow:0 4px 20px #0006}
+#m3dInfo{position:absolute;top:14px;right:13px;z-index:2;background:#17231cf2;border:1px solid #e5c79866;border-radius:5px;padding:10px 13px;color:#f6e4c8;font-size:11.5px;line-height:1.75;max-width:52%;box-shadow:0 6px 22px #0007}
+#m3dInfo b{display:block;font-family:Georgia,serif;font-size:15px;font-weight:400;letter-spacing:.3px;color:#fff;margin-bottom:3px}
+#m3dNote{position:absolute;bottom:14px;right:13px;z-index:2;max-width:58%;background:#17231ce6;border:1px solid #ffffff25;border-radius:5px;padding:8px 11px;font-size:10.5px;line-height:1.6;color:#e7d9c0}
+#m3dHint{position:absolute;bottom:14px;left:13px;z-index:2;background:#17231ce6;border:1px solid #ffffff25;border-radius:5px;padding:8px 11px;font-size:10.5px;color:#cfc3ab}
+#m3dBtn{width:auto!important;padding:0 14px!important;font-size:12px!important;letter-spacing:.4px}
+#m3dBtn.on{background:#e5c798!important;color:#19271d!important;border-color:#e5c798!important}
+@media(max-width:850px){#m3dHint{display:none}#m3dInfo{font-size:10.5px;max-width:56%}#m3dNote{font-size:9.5px;max-width:60%}}
 </style>
 <script>try{if(localStorage.getItem('northGate')==='1'){document.documentElement.className+=' pw-ok';}}catch(e){}</script>
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -170,7 +183,14 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
   i.addEventListener('input',function(){ G.className=''; });
 })();
 </script>
-<main class="layout"><section class="scene" aria-label="Interactive masterplan"><div class="viewport" id="viewport"><div class="canvas" id="canvas"><img class="master-image" src="9-clarity-3-masterplan-render.webp" alt="Aerial render of the 9NORTH project by Najdar"><img class="closeup-image" id="closeupImage" alt="" decoding="async" hidden><svg viewBox="0 0 1435 801" aria-label="Provisional zones confirming the building layout"><polygon tabindex="0" role="button" aria-label="Provisional zone 1" data-zone="1" class="zone" points="184,300 194,291 194,277 270,255 295,245 329,263 330,284 311,292 308,374 288,394 231,421 215,419 206,402 200,352"><title>Zone 1 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 2" data-zone="2" class="zone" points="296,245 455,181 454,164 474,146 572,116 602,136 600,145 535,167 529,193 524,249 511,302 491,349 472,398 451,463 434,507 302,497 301,457 303,416 310,389 331,322 329,283 330,263"><title>Zone 2 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 3" data-zone="3" class="zone" points="537,161 586,144 721,210 726,218 716,300 719,354 712,431 699,452 581,441 579,425 590,335 612,279 627,223 585,202 552,186 537,179"><title>Zone 3 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 4" data-zone="4" class="zone" points="617,115 838,31 891,50 893,87 855,98 850,124 838,130 835,88 682,149 683,186 619,158"><title>Zone 4 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 5" data-zone="5" class="zone" points="850,94 897,76 963,112 1069,169 1088,171 1187,192 1185,217 1172,251 1165,298 1141,333 1052,302 1047,273 1003,261 985,226 919,204 942,160 892,136 852,115"><title>Zone 5 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 6" data-zone="6" class="zone" points="714,149 793,121 838,137 846,157 882,170 916,158 942,160 919,193 975,236 1017,262 1021,279 1012,301 1010,350 997,368 924,388 895,377 895,357 854,326 809,291 767,260 735,239 717,223"><title>Zone 6 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 7" data-zone="7" class="zone" points="1074,341 1184,370 1187,394 1171,453 1162,475 1141,519 1066,500 1040,489 1038,479 991,466 992,440 1022,393"><title>Zone 7 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 8" data-zone="8" class="zone" points="754,469 854,422 959,478 972,495 1062,550 1065,577 1049,603 978,644 950,637 904,615 902,599 851,571 831,568 791,540 790,526 755,509"><title>Zone 8 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 9" data-zone="9" class="zone" points="524,503 556,489 580,491 600,500 653,502 676,516 674,539 741,556 744,574 834,584 842,596 813,699 799,725 752,716 645,685 642,714 556,714 493,701 486,677 489,639 501,577"><title>Zone 9 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Sunken plaza" data-zone="10" class="zone plaza-zone" points="783,331 796,330 809,335 817,345 817,357 823,370 839,384 857,399 859,405 847,410 828,415 809,418 787,413 774,406 778,394 785,379 787,368 786,360 780,352 776,343 778,336"></polygon></svg><button class="marker" style="left:17.56098%;top:41.57303%" data-zone="1" aria-label="Open provisional zone 1">1</button><button class="marker" style="left:29.40767%;top:35.33084%" data-zone="2" aria-label="Open provisional zone 2">2</button><button class="marker" style="left:46.06272%;top:37.95256%" data-zone="3" aria-label="Open provisional zone 3">3</button><button class="marker" style="left:51.63763%;top:13.10861%" data-zone="4" aria-label="Open provisional zone 4">4</button><button class="marker" style="left:75.19164%;top:28.83895%" data-zone="5" aria-label="Open provisional zone 5">5</button><button class="marker" style="left:62.57840%;top:33.70787%" data-zone="6" aria-label="Open provisional zone 6">6</button><button class="marker" style="left:76.58537%;top:52.55930%" data-zone="7" aria-label="Open provisional zone 7">7</button><button class="marker" style="left:62.99652%;top:65.91760%" data-zone="8" aria-label="Open provisional zone 8">8</button><button class="marker" style="left:43.97213%;top:76.02996%" data-zone="9" aria-label="Open provisional zone 9">9</button></div></div><div class="closeup-actions" id="closeupActions"><button class="inv-closeup" id="invCloseup" hidden>Inventory</button><button class="entrance-button" id="entranceButton" aria-label="Entrance - enter building 6" hidden>Entrance ↗</button></div><div class="entrance-player" id="entrancePlayer" hidden><img class="walk-image" id="walkImage" alt=""><div class="walk-caption" id="walkCaption" role="status"></div><button class="walk-exit" id="walkExit">← Back to masterplan</button><button class="walk-play" id="walkPlay" hidden>Continue ▶</button><video id="entranceVideo" playsinline webkit-playsinline preload="none" aria-label="Walkthrough inside building 6"></video></div><div class="veil" id="veil"></div><div class="zone-tip" id="zoneTip" hidden></div><button class="back-plan" id="backPlan" hidden>← Back to masterplan</button><div class="controls"><a class="quote-link" href="./?v=5">Quote generator ↗</a><button id="reset" aria-label="Full plan view">All</button></div><div class="scene-note" id="sceneNote" role="status">Layout preview only · numbers are provisional, not building codes</div><button class="inv-hover" id="invHover" hidden>Inventory</button></section></main><div class="paper-veil" id="paperVeil" hidden>
+<main class="layout"><section class="scene" aria-label="Interactive masterplan"><div class="viewport" id="viewport"><div class="canvas" id="canvas"><img class="master-image" src="9-clarity-3-masterplan-render.webp" alt="Aerial render of the 9NORTH project by Najdar"><img class="closeup-image" id="closeupImage" alt="" decoding="async" hidden><svg viewBox="0 0 1435 801" aria-label="Provisional zones confirming the building layout"><polygon tabindex="0" role="button" aria-label="Provisional zone 1" data-zone="1" class="zone" points="184,300 194,291 194,277 270,255 295,245 329,263 330,284 311,292 308,374 288,394 231,421 215,419 206,402 200,352"><title>Zone 1 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 2" data-zone="2" class="zone" points="296,245 455,181 454,164 474,146 572,116 602,136 600,145 535,167 529,193 524,249 511,302 491,349 472,398 451,463 434,507 302,497 301,457 303,416 310,389 331,322 329,283 330,263"><title>Zone 2 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 3" data-zone="3" class="zone" points="537,161 586,144 721,210 726,218 716,300 719,354 712,431 699,452 581,441 579,425 590,335 612,279 627,223 585,202 552,186 537,179"><title>Zone 3 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 4" data-zone="4" class="zone" points="617,115 838,31 891,50 893,87 855,98 850,124 838,130 835,88 682,149 683,186 619,158"><title>Zone 4 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 5" data-zone="5" class="zone" points="850,94 897,76 963,112 1069,169 1088,171 1187,192 1185,217 1172,251 1165,298 1141,333 1052,302 1047,273 1003,261 985,226 919,204 942,160 892,136 852,115"><title>Zone 5 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 6" data-zone="6" class="zone" points="714,149 793,121 838,137 846,157 882,170 916,158 942,160 919,193 975,236 1017,262 1021,279 1012,301 1010,350 997,368 924,388 895,377 895,357 854,326 809,291 767,260 735,239 717,223"><title>Zone 6 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 7" data-zone="7" class="zone" points="1074,341 1184,370 1187,394 1171,453 1162,475 1141,519 1066,500 1040,489 1038,479 991,466 992,440 1022,393"><title>Zone 7 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 8" data-zone="8" class="zone" points="754,469 854,422 959,478 972,495 1062,550 1065,577 1049,603 978,644 950,637 904,615 902,599 851,571 831,568 791,540 790,526 755,509"><title>Zone 8 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 9" data-zone="9" class="zone" points="524,503 556,489 580,491 600,500 653,502 676,516 674,539 741,556 744,574 834,584 842,596 813,699 799,725 752,716 645,685 642,714 556,714 493,701 486,677 489,639 501,577"><title>Zone 9 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Sunken plaza" data-zone="10" class="zone plaza-zone" points="783,331 796,330 809,335 817,345 817,357 823,370 839,384 857,399 859,405 847,410 828,415 809,418 787,413 774,406 778,394 785,379 787,368 786,360 780,352 776,343 778,336"></polygon></svg><button class="marker" style="left:17.56098%;top:41.57303%" data-zone="1" aria-label="Open provisional zone 1">1</button><button class="marker" style="left:29.40767%;top:35.33084%" data-zone="2" aria-label="Open provisional zone 2">2</button><button class="marker" style="left:46.06272%;top:37.95256%" data-zone="3" aria-label="Open provisional zone 3">3</button><button class="marker" style="left:51.63763%;top:13.10861%" data-zone="4" aria-label="Open provisional zone 4">4</button><button class="marker" style="left:75.19164%;top:28.83895%" data-zone="5" aria-label="Open provisional zone 5">5</button><button class="marker" style="left:62.57840%;top:33.70787%" data-zone="6" aria-label="Open provisional zone 6">6</button><button class="marker" style="left:76.58537%;top:52.55930%" data-zone="7" aria-label="Open provisional zone 7">7</button><button class="marker" style="left:62.99652%;top:65.91760%" data-zone="8" aria-label="Open provisional zone 8">8</button><button class="marker" style="left:43.97213%;top:76.02996%" data-zone="9" aria-label="Open provisional zone 9">9</button></div></div><div class="closeup-actions" id="closeupActions"><button class="inv-closeup" id="invCloseup" hidden>Inventory</button><button class="entrance-button" id="entranceButton" aria-label="Entrance - enter building 6" hidden>Entrance ↗</button></div><div class="entrance-player" id="entrancePlayer" hidden><img class="walk-image" id="walkImage" alt=""><div class="walk-caption" id="walkCaption" role="status"></div><button class="walk-exit" id="walkExit">← Back to masterplan</button><button class="walk-play" id="walkPlay" hidden>Continue ▶</button><video id="entranceVideo" playsinline webkit-playsinline preload="none" aria-label="Walkthrough inside building 6"></video></div><div class="veil" id="veil"></div><div class="zone-tip" id="zoneTip" hidden></div><button class="back-plan" id="backPlan" hidden>← Back to masterplan</button><div class="controls"><a class="quote-link" href="./?v=5">Quote generator ↗</a><button id="reset" aria-label="Full plan view">All</button><button id="m3dBtn" type="button" aria-label="3D massing view of the complex">3D</button></div><div class="scene-note" id="sceneNote" role="status">Layout preview only · numbers are provisional, not building codes</div><button class="inv-hover" id="invHover" hidden>Inventory</button>
+<div id="m3d" hidden>
+ <canvas id="m3dCanvas" aria-label="3D massing model of the complex"></canvas>
+ <button id="m3dClose" type="button">← Back to masterplan</button>
+ <div id="m3dInfo" hidden></div>
+ <div id="m3dHint">Drag to orbit · pinch or scroll to zoom · right-drag or two fingers to pan</div>
+ <div id="m3dNote">Massing model — volumes and heights only, not the final design.</div>
+</div></section></main><div class="paper-veil" id="paperVeil" hidden>
 <div class="paper" role="dialog" aria-modal="true" aria-label="Inventory - building units">
 <button class="paper-close" id="paperClose" aria-label="Close">✕</button>
 <header class="paper-letterhead"><div class="paper-eyebrow">Available units<span>BUILDING INVENTORY</span></div><div class="paper-brand">9NORTH<small>PROJECT INVENTORY</small></div></header>
@@ -622,5 +642,266 @@ document.addEventListener('keydown',e=>{
  if(window.__planFromSplit&&planOpen){e.stopPropagation();e.preventDefault();__closePlanOverlay();return}
  if(splitOpen){e.stopPropagation();e.preventDefault();closeSplit()}
 },true);
-</script></body></html>
+</script>
+<script>
+/* 3D block massing of the same complex, built from the masterplan's own zone outlines.
+   Massing only: volumes, heights and floor counts. No facade detail. */
+(function(){
+ var btn=document.getElementById('m3dBtn'), wrap=document.getElementById('m3d');
+ if(!btn||!wrap) return;
+ var canvas=document.getElementById('m3dCanvas'), closeBtn=document.getElementById('m3dClose');
+ var noteEl=document.getElementById('m3dNote'), infoEl=document.getElementById('m3dInfo');
+ var three=null, renderer=null, scene=null, camera=null, raycaster=null, picks=[], plaza=null;
+ var open=false, ready=false, raf=0, loading=false;
+ var STOREY=3.6, SCALE=0.14, VBX=717.5, VBY=400.5;
+ var target={x:0,y:6,z:0}, radius=300, theta=-0.62, phi=0.95;
+
+ function loadThree(cb){
+   if(window.THREE){ three=window.THREE; return cb(); }
+   if(loading) return; loading=true;
+   var s=document.createElement('script'); s.src='4-3-masterplan-three.min.js';
+   s.onload=function(){ three=window.THREE; loading=false; if(three) cb(); else fail(); };
+   s.onerror=function(){ loading=false; fail(); };
+   document.head.appendChild(s);
+ }
+ function fail(){ if(noteEl) noteEl.textContent='The 3D view could not load on this device.'; }
+
+ function zoneData(){
+   var out=[];
+   Array.prototype.forEach.call(document.querySelectorAll('.zone[data-zone]'),function(el){
+     var n=+el.getAttribute('data-zone'); if(!n) return;
+     var pts=(el.getAttribute('points')||'').trim().split(/\s+/).map(function(p){
+       var a=p.split(','); return [parseFloat(a[0]),parseFloat(a[1])];
+     }).filter(function(p){ return isFinite(p[0])&&isFinite(p[1]); });
+     if(pts.length<3) return;
+     out.push({n:n,pts:pts});
+   });
+   return out;
+ }
+ function levelsOf(n){
+   try{
+     var cat=ZONE_CAT[n];
+     var f=FLOOR_CATS[cat];
+     if(f&&f.floors&&f.floors.length) return {levels:f.floors.length,use:f.ar||'',cat:cat};
+   }catch(e){}
+   return {levels:3,use:'',cat:''};
+ }
+ function labelOf(n){
+   try{ if(ZONE_LABELS[n]) return ZONE_LABELS[n]; }catch(e){}
+   return 'Building '+n;
+ }
+ function worldPts(pts){
+   return pts.map(function(p){ return [(p[0]-VBX)*SCALE,(p[1]-VBY)*SCALE]; });
+ }
+ function shapeFrom(pts){
+   var sh=new three.Shape();
+   pts.forEach(function(p,i){ if(i) sh.lineTo(p[0],-p[1]); else sh.moveTo(p[0],-p[1]); });
+   sh.closePath(); return sh;
+ }
+ function prism(pts,h,color,y){
+   var geo=new three.ExtrudeGeometry(shapeFrom(pts),{depth:h,bevelEnabled:false,curveSegments:2});
+   geo.rotateX(-Math.PI/2);
+   var mat=new three.MeshStandardMaterial({color:color,roughness:0.92,metalness:0.02});
+   var m=new three.Mesh(geo,mat);
+   m.position.y=y||0;
+   return m;
+ }
+ function build(){
+   var data=zoneData();
+   if(!data.length) return false;
+   var byId={}; data.forEach(function(z){ byId[z.n]=z; });
+   var lo={x:1e9,z:1e9},hi={x:-1e9,z:-1e9};
+   data.forEach(function(z){ worldPts(z.pts).forEach(function(p){
+     if(p[0]<lo.x)lo.x=p[0]; if(p[0]>hi.x)hi.x=p[0];
+     if(p[1]<lo.z)lo.z=p[1]; if(p[1]>hi.z)hi.z=p[1];
+   });});
+
+   scene=new three.Scene();
+   scene.fog=new three.Fog(0x121b14,420,900);
+
+   var hemi=new three.HemisphereLight(0xe2ebdc,0x27301f,1.05); scene.add(hemi);
+   var sun=new three.DirectionalLight(0xfff2d8,1.5); sun.position.set(150,220,110); scene.add(sun);
+   var fill=new three.DirectionalLight(0xa8c0c6,0.42); fill.position.set(-160,110,-130); scene.add(fill);
+
+   var ground=new three.Mesh(
+     new three.PlaneGeometry(1600,1200),
+     new three.MeshStandardMaterial({color:0x1b2418,roughness:1})
+   );
+   ground.rotation.x=-Math.PI/2; ground.position.y=-0.35; scene.add(ground);
+
+   picks=[];
+   var hotelC=0xd0c6b4, officeC=0xb8b2a2, commC=0x9ba391, roofC=0x6d675c, plinthC=0x8f8878;
+
+   data.forEach(function(z){
+     if(z.n===10){ return; }
+     var w=worldPts(z.pts);
+     var info=levelsOf(z.n);
+     var h=info.levels*STOREY;
+     var col=info.cat==='hotel'?hotelC:(info.cat==='office'?officeC:commC);
+     var body=prism(w,h,col,0);
+     body.userData.m3d={n:z.n,name:labelOf(z.n),use:info.use,levels:info.levels};
+     scene.add(body); picks.push(body);
+     var roof=prism(w,0.45,roofC,h);
+     roof.scale.multiplyScalar(1.0);
+     scene.add(roof);
+     var plinth=prism(w,0.9,plinthC,-0.9);
+     scene.add(plinth);
+   });
+
+   var plazaZone=byId[10];
+   if(plazaZone){
+     var pw=worldPts(plazaZone.pts);
+     var pm=new three.Mesh(
+       new three.ExtrudeGeometry(shapeFrom(pw),{depth:0.5,bevelEnabled:false,curveSegments:2}),
+       new three.MeshStandardMaterial({color:0xe5c798,roughness:0.75,metalness:0.05})
+     );
+     pm.geometry.rotateX(-Math.PI/2);
+     pm.position.y=-0.9; scene.add(pm); plaza=pm;
+     var rim=prism(pw,0.35,0x8a7a5e,-0.4); scene.add(rim);
+   }
+
+   var wSpan=hi.x-lo.x, dSpan=hi.z-lo.z;
+   var fit=Math.max(wSpan,dSpan);
+   target={x:(lo.x+hi.x)/2,y:4,z:(lo.z+hi.z)/2};
+   radius=fit*1.15+60;
+   theta=-0.62; phi=0.92;
+
+   camera=new three.PerspectiveCamera(42,1,1,3000);
+   raycaster=new three.Raycaster();
+   return true;
+ }
+
+ function resize(){
+   if(!renderer) return;
+   var w=wrap.clientWidth||1, h=wrap.clientHeight||1;
+   renderer.setSize(w,h,false);
+   if(camera){ camera.aspect=w/h; camera.updateProjectionMatrix(); }
+ }
+ function place(){
+   var sp=Math.sin(phi), cp=Math.cos(phi);
+   camera.position.set(
+     target.x+radius*sp*Math.sin(theta),
+     target.y+radius*cp,
+     target.z+radius*sp*Math.cos(theta)
+   );
+   camera.lookAt(target.x,target.y,target.z);
+ }
+ function loop(){
+   if(!open){ raf=0; return; }
+   place();
+   renderer.render(scene,camera);
+   raf=requestAnimationFrame(loop);
+ }
+ function start(){
+   open=true; wrap.hidden=false; btn.classList.add('on');
+   if(!renderer){
+     renderer=new three.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+     renderer.outputColorSpace=three.SRGBColorSpace;
+   }
+   resize();
+   if(!raf) raf=requestAnimationFrame(loop);
+ }
+ function stop(){
+   open=false; wrap.hidden=true; btn.classList.remove('on');
+   if(raf){ cancelAnimationFrame(raf); raf=0; }
+ }
+
+ function openView(){
+   if(ready){ start(); return; }
+   if(noteEl) noteEl.textContent='Loading the 3D view…';
+   loadThree(function(){
+     if(!build()){ fail(); return; }
+     ready=true;
+     if(noteEl) noteEl.textContent='Massing model — volumes and heights only, not the final design.';
+     start();
+   });
+ }
+ btn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); openView(); });
+ closeBtn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); stop(); });
+ window.addEventListener('resize',function(){ if(open) resize(); });
+
+ /* ---- orbit / zoom / pan: one finger or left drag orbits, two fingers or right drag pans, wheel and pinch zoom ---- */
+ var ptrs=new Map(), mode=null, last=null, pinch0=0, radius0=0, moved=0, downAt=0, downX=0, downY=0;
+ function pos(e){ var r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top,cx:e.clientX,cy:e.clientY}; }
+ canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+ canvas.addEventListener('pointerdown',function(e){
+   canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
+   var p=pos(e); ptrs.set(e.pointerId,{x:p.cx,y:p.cy});
+   if(ptrs.size===1){ moved=0; downAt=Date.now(); downX=p.cx; downY=p.cy;
+     mode=(e.button===2||e.button===1)?'pan':'orbit'; last={x:p.cx,y:p.cy}; }
+   else if(ptrs.size===2){
+     mode='pinch'; var a=Array.from(ptrs.values());
+     pinch0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); radius0=radius;
+     last={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+   }
+ });
+ canvas.addEventListener('pointermove',function(e){
+   if(!ptrs.has(e.pointerId)) return;
+   var p=pos(e); ptrs.set(e.pointerId,{x:p.cx,y:p.cy});
+   if(mode==='orbit'&&last){
+     var dx=p.cx-last.x, dy=p.cy-last.y;
+     moved+=Math.abs(dx)+Math.abs(dy);
+     theta-=dx*0.006;
+     phi=Math.max(0.16,Math.min(1.46,phi-dy*0.005));
+     last={x:p.cx,y:p.cy};
+   } else if(mode==='pan'&&last){
+     panBy(p.cx-last.x,p.cy-last.y); moved+=Math.abs(p.cx-last.x)+Math.abs(p.cy-last.y);
+     last={x:p.cx,y:p.cy};
+   } else if(mode==='pinch'){
+     var a=Array.from(ptrs.values());
+     if(a.length>=2){
+       var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+       if(pinch0>0) radius=Math.max(40,Math.min(1400,radius0*pinch0/Math.max(1,d)));
+       var mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2;
+       if(last) panBy(mx-last.x,my-last.y);
+       last={x:mx,y:my}; moved+=10;
+     }
+   }
+ });
+ function endPtr(e){
+   var had=ptrs.size;
+   ptrs.delete(e.pointerId);
+   if(ptrs.size===0){
+     var quick=(Date.now()-downAt)<420 && moved<9;
+     if(quick && mode==='orbit' && !e.__noPick) pickAt(downX,downY);
+     mode=null; last=null;
+   } else if(ptrs.size===1){ mode='orbit'; var a=Array.from(ptrs.values()); last={x:a[0].x,y:a[0].y}; }
+ }
+ canvas.addEventListener('pointerup',endPtr);
+ canvas.addEventListener('pointercancel',endPtr);
+ canvas.addEventListener('wheel',function(e){
+   e.preventDefault();
+   radius=Math.max(40,Math.min(1400,radius*(1+(e.deltaY>0?1:-1)*0.11)));
+ },{passive:false});
+
+ function panBy(dx,dy){
+   if(!camera) return;
+   var k=radius*0.0016;
+   var right=new three.Vector3().subVectors(camera.position,new three.Vector3(target.x,target.y,target.z)).cross(new three.Vector3(0,1,0)).normalize();
+   var fwd=new three.Vector3(-right.z,0,right.x);
+   target.x-=right.x*dx*k; target.z-=right.z*dx*k;
+   target.x+=fwd.x*dy*k;   target.z+=fwd.z*dy*k;
+ }
+ function pickAt(cx,cy){
+   if(!raycaster||!camera||!picks.length) return;
+   var r=canvas.getBoundingClientRect();
+   var ndc=new three.Vector2(((cx-r.left)/r.width)*2-1, -((cy-r.top)/r.height)*2+1);
+   raycaster.setFromCamera(ndc,camera);
+   var hits=raycaster.intersectObjects(picks,false);
+   if(!hits.length){ infoEl.hidden=true; return; }
+   var d=hits[0].object.userData.m3d;
+   if(!d) return;
+   infoEl.textContent='';
+   var b=document.createElement('b'); b.textContent=d.name; infoEl.appendChild(b);
+   var l1=document.createElement('div'); l1.textContent=(d.use?d.use+' · ':'')+d.levels+' levels'; infoEl.appendChild(l1);
+   var l2=document.createElement('div'); l2.textContent='Building '+d.n+' · massing only'; infoEl.appendChild(l2);
+   infoEl.hidden=false;
+ }
+ document.addEventListener('keydown',function(e){
+   if(e.key==='Escape'&&open){ e.stopPropagation(); e.preventDefault(); stop(); }
+ },true);
+})();
+</script>
+</body></html>
 
