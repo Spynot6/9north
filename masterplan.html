@@ -719,18 +719,18 @@ document.addEventListener('keydown',e=>{
    scene=new three.Scene();
    scene.fog=new three.Fog(0x121b14,420,900);
 
-   var hemi=new three.HemisphereLight(0xe2ebdc,0x27301f,1.05); scene.add(hemi);
-   var sun=new three.DirectionalLight(0xfff2d8,1.5); sun.position.set(150,220,110); scene.add(sun);
-   var fill=new three.DirectionalLight(0xa8c0c6,0.42); fill.position.set(-160,110,-130); scene.add(fill);
+   var hemi=new three.HemisphereLight(0xeef4e6,0x33402c,1.55); scene.add(hemi);
+   var sun=new three.DirectionalLight(0xfff4de,2.15); sun.position.set(150,220,110); scene.add(sun);
+   var fill=new three.DirectionalLight(0xb9cfd4,0.6); fill.position.set(-160,110,-130); scene.add(fill);
 
    var ground=new three.Mesh(
      new three.PlaneGeometry(1600,1200),
-     new three.MeshStandardMaterial({color:0x1b2418,roughness:1})
+     new three.MeshStandardMaterial({color:0x2a3623,roughness:1})
    );
    ground.rotation.x=-Math.PI/2; ground.position.y=-0.35; scene.add(ground);
 
    picks=[];
-   var hotelC=0xd0c6b4, officeC=0xb8b2a2, commC=0x9ba391, roofC=0x6d675c, plinthC=0x8f8878;
+   var hotelC=0xdcd2bd, officeC=0xc6bfad, commC=0xaab29d, roofC=0x9c9382, plinthC=0xa9a191;
 
    data.forEach(function(z){
      if(z.n===10){ return; }
@@ -741,6 +741,8 @@ document.addEventListener('keydown',e=>{
      var body=prism(w,h,col,0);
      body.userData.m3d={n:z.n,name:labelOf(z.n),use:info.use,levels:info.levels};
      scene.add(body); picks.push(body);
+     var edges=new three.LineSegments(new three.EdgesGeometry(body.geometry,32),new three.LineBasicMaterial({color:0x4a4a3e,transparent:true,opacity:0.55}));
+     body.add(edges);
      var roof=prism(w,0.45,roofC,h);
      roof.scale.multiplyScalar(1.0);
      scene.add(roof);
@@ -763,8 +765,8 @@ document.addEventListener('keydown',e=>{
    var wSpan=hi.x-lo.x, dSpan=hi.z-lo.z;
    var fit=Math.max(wSpan,dSpan);
    target={x:(lo.x+hi.x)/2,y:4,z:(lo.z+hi.z)/2};
-   radius=fit*1.15+60;
-   theta=-0.62; phi=0.92;
+   radius=fit*0.95+10;
+   theta=-0.62; phi=0.88;
 
    camera=new three.PerspectiveCamera(42,1,1,3000);
    raycaster=new three.Raycaster();
