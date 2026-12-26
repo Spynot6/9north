@@ -795,7 +795,7 @@ document.addEventListener('keydown',e=>{
    raf=requestAnimationFrame(loop);
  }
  function start(){
-   open=true; wrap.hidden=false; btn.classList.add('on');
+   open=true; wrap.hidden=false; btn.classList.add('on'); infoEl.hidden=true;
    if(!renderer){
      renderer=new three.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -828,7 +828,7 @@ document.addEventListener('keydown',e=>{
  function pos(e){ var r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top,cx:e.clientX,cy:e.clientY}; }
  canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
  canvas.addEventListener('pointerdown',function(e){
-   canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
+   try{ canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); }catch(err){}
    var p=pos(e); ptrs.set(e.pointerId,{x:p.cx,y:p.cy});
    if(ptrs.size===1){ moved=0; downAt=Date.now(); downX=p.cx; downY=p.cy;
      mode=(e.button===2||e.button===1)?'pan':'orbit'; last={x:p.cx,y:p.cy}; }
