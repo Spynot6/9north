@@ -189,7 +189,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
  <button id="m3dClose" type="button">← Back to masterplan</button>
  <div id="m3dInfo" hidden></div>
  <div id="m3dHint">Drag to orbit · pinch or scroll to zoom · right-drag or two fingers to pan</div>
- <div id="m3dNote">Massing model — volumes and heights only, not the final design.</div>
+ <div id="m3dNote">Massing model — the building renders are wrapped onto the volumes for context, not the final design.</div>
 </div></section></main><div class="paper-veil" id="paperVeil" hidden>
 <div class="paper" role="dialog" aria-modal="true" aria-label="Inventory - building units">
 <button class="paper-close" id="paperClose" aria-label="Close">✕</button>
@@ -706,6 +706,41 @@ document.addEventListener('keydown',e=>{
    m.position.y=y||0;
    return m;
  }
+ function facadeGeo(pts,h){
+   var n=pts.length,pos=[],uvs=[],cum=[0],tot=0,i;
+   for(i=0;i<n;i++){ var a=pts[i],b=pts[(i+1)%n]; tot+=Math.hypot(b[0]-a[0],b[1]-a[1]); cum.push(tot); }
+   if(tot<=0) tot=1;
+   for(i=0;i<n;i++){
+     var a=pts[i],b=pts[(i+1)%n],u0=cum[i]/tot,u1=cum[i+1]/tot;
+     var A=[a[0],0,a[1]],B=[b[0],0,b[1]],C=[b[0],h,b[1]],D=[a[0],h,a[1]];
+     pos.push(A[0],A[1],A[2], B[0],B[1],B[2], C[0],C[1],C[2]);
+     uvs.push(u0,0, u1,0, u1,1);
+     pos.push(A[0],A[1],A[2], C[0],C[1],C[2], D[0],D[1],D[2]);
+     uvs.push(u0,0, u1,1, u0,1);
+   }
+   var g=new three.BufferGeometry();
+   g.setAttribute('position',new three.Float32BufferAttribute(pos,3));
+   g.setAttribute('uv',new three.Float32BufferAttribute(uvs,2));
+   g.computeVertexNormals();
+   return g;
+ }
+ function closeupOf(n){
+   try{ if(typeof CLOSEUPS!=='undefined'&&CLOSEUPS[n]) return CLOSEUPS[n]; }catch(e){}
+   return null;
+ }
+ var texCache={};
+ function facadeTex(url,cb){
+   if(texCache[url]){ if(texCache[url].image) cb(texCache[url]); return; }
+   var t=new three.TextureLoader().load(url,function(img){
+     img.colorSpace=three.SRGBColorSpace;
+     t.colorSpace=three.SRGBColorSpace;
+     t.anisotropy=renderer?Math.min(4,renderer.capabilities.getMaxAnisotropy()):1;
+     t.offset.set(0,0.10); t.repeat.set(1,0.80);
+     t.wrapS=three.RepeatWrapping; t.wrapT=three.ClampToEdgeWrapping;
+     t.needsUpdate=true; cb(t);
+   },undefined,function(){});
+   texCache[url]=t;
+ }
  function build(){
    var data=zoneData();
    if(!data.length) return false;
@@ -738,9 +773,15 @@ document.addEventListener('keydown',e=>{
      var info=levelsOf(z.n);
      var h=info.levels*STOREY;
      var col=info.cat==='hotel'?hotelC:(info.cat==='office'?officeC:commC);
-     var body=prism(w,h,col,0);
+     var body=new three.Mesh(facadeGeo(w,h),new three.MeshStandardMaterial({color:col,roughness:0.9,metalness:0.02,side:three.DoubleSide}));
      body.userData.m3d={n:z.n,name:labelOf(z.n),use:info.use,levels:info.levels};
      scene.add(body); picks.push(body);
+     var cu=closeupOf(z.n);
+     if(cu){
+       facadeTex(cu,function(t){
+         body.material.map=t; body.material.color.set(0xffffff); body.material.needsUpdate=true;
+       });
+     }
      var edges=new three.LineSegments(new three.EdgesGeometry(body.geometry,32),new three.LineBasicMaterial({color:0x4a4a3e,transparent:true,opacity:0.55}));
      body.add(edges);
      var roof=prism(w,0.45,roofC,h);
@@ -815,7 +856,7 @@ document.addEventListener('keydown',e=>{
    loadThree(function(){
      if(!build()){ fail(); return; }
      ready=true;
-     if(noteEl) noteEl.textContent='Massing model — volumes and heights only, not the final design.';
+     if(noteEl) noteEl.textContent='Massing model — the building renders are wrapped onto the volumes for context, not the final design.';
      start();
    });
  }
