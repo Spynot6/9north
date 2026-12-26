@@ -730,16 +730,22 @@ document.addEventListener('keydown',e=>{
    try{ if(typeof CLOSEUPS!=='undefined'&&CLOSEUPS[n]) return CLOSEUPS[n]; }catch(e){}
    return CLOSEUP_FALLBACK[n]||null;
  }
- var texCache={};
+ var texCache={}, texWait={};
  function facadeTex(url,cb){
-   if(texCache[url]){ if(texCache[url].image) cb(texCache[url]); return; }
-   var t=new three.TextureLoader().load(url,function(img){
-     img.colorSpace=three.SRGBColorSpace;
-     t.colorSpace=three.SRGBColorSpace;
-     t.anisotropy=renderer?Math.min(4,renderer.capabilities.getMaxAnisotropy()):1;
-     t.offset.set(0,0.10); t.repeat.set(1,0.80);
-     t.wrapS=three.RepeatWrapping; t.wrapT=three.ClampToEdgeWrapping;
-     t.needsUpdate=true; cb(t);
+   if(texCache[url]){
+     if(texCache[url].image) cb(texCache[url]);
+     else (texWait[url]=texWait[url]||[]).push(cb);
+     return;
+   }
+   texWait[url]=[cb];
+   var t=new three.TextureLoader().load(url,function(tex){
+     tex.colorSpace=three.SRGBColorSpace;
+     tex.anisotropy=renderer?Math.min(4,renderer.capabilities.getMaxAnisotropy()):1;
+     tex.offset.set(0,0.14); tex.repeat.set(1,0.58);
+     tex.wrapS=three.RepeatWrapping; tex.wrapT=three.ClampToEdgeWrapping;
+     tex.needsUpdate=true;
+     var ws=texWait[url]||[]; texWait[url]=[];
+     ws.forEach(function(f){ try{ f(tex); }catch(e){} });
    },undefined,function(){});
    texCache[url]=t;
  }
