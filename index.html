@@ -130,6 +130,18 @@ tr.tot td{background:var(--red);color:#fff;font-weight:600}
 .planNote{font-size:12.5px;color:var(--mut);margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .planHint{font-size:11.5px;opacity:.72}
 .planWarn{color:#91292a;font-weight:600}.planOk{color:#2f6b3a;font-weight:600}
+#planEdit.on{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.planWrap.editing{cursor:crosshair}
+#planEditBar{position:absolute;left:10px;bottom:10px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fffffff7;border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 6px 22px rgba(0,0,0,.14);max-width:calc(100% - 20px)}
+#planEditBar[hidden]{display:none!important}
+#planEditBar button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:600;min-height:40px;cursor:pointer}
+#planEditBar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#planEditBar button[data-a="save"]{background:var(--red);color:#fff;border-color:var(--red)}
+#planEditBar button[data-a="close"]{background:#f4efe8}
+#planEditMsg{font-size:12px;color:var(--mut);flex:1 1 100%}
+.pdraft{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
+.pdraft polyline{fill:rgba(145,41,42,.16);stroke:#91292a;stroke-width:2.5;stroke-dasharray:8 6;vector-effect:non-scaling-stroke}
+.pdraft circle{fill:#fff;stroke:#91292a;stroke-width:2.5;vector-effect:non-scaling-stroke}
 .planBand{max-width:1180px;margin:0 auto 34px;padding:0 22px}
 @media(max-width:520px){.planBand{padding:0 12px;margin-bottom:26px}}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--red2);color:#fff;padding:11px 18px;border-radius:9px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:88%;text-align:center}
@@ -643,9 +655,21 @@ function planIndex(){
   }
   return PLAN_INDEX;
 }
+/* ---- placements made by hand, kept on this device ---- */
+const MANUAL_KEY='northManualPlans';
+function manualAll(){ try{ return JSON.parse(localStorage.getItem(MANUAL_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function manualGet(code){ const m=manualAll(); return m[String(code||'').toUpperCase()]||null; }
+function manualSet(code,val){
+  const m=manualAll(), k=String(code||'').toUpperCase();
+  if(val) m[k]=val; else delete m[k];
+  try{ localStorage.setItem(MANUAL_KEY,JSON.stringify(m)); }catch(e){ toast('Could not save on this device'); }
+  return m;
+}
 /* returns {code, pu, how} for a sheet unit, or null when the drawing has no such unit */
 function resolvePlan(u){
   if(!u||!u.code||typeof PLAN_UNITS==='undefined') return null;
+  const man=manualGet(u.code);
+  if(man) return {code:u.code,pu:{p:man.p,cx:man.cx,cy:man.cy,w:man.w,h:man.h},poly:man.poly||null,how:'manual'};
   if(PLAN_UNITS[u.code]) return {code:u.code,pu:PLAN_UNITS[u.code],how:'code'};
   const p=planCodeParts(u.code); if(!p) return null;
   const hit=planIndex()[p.b+':'+p.n];
@@ -797,7 +821,7 @@ function renderPlan(){
   }
   let shape='';
   const selU=sel?findUnit(sel):null, selRes=selU?resolvePlan(selU):null;
-  const sh=selRes&&typeof PLAN_SHAPES!=='undefined'?PLAN_SHAPES[selRes.code]:null;
+  const sh=selRes?((selRes.poly&&selRes.poly.length>2)?{p:selRes.pu.p,poly:selRes.poly}:((typeof PLAN_SHAPES!=='undefined')?PLAN_SHAPES[selRes.code]:null)):null;
   if(sh&&sh.p===pageNo){
     const pts=sh.poly.map(([x,y])=>`${((x-meta.ox)*sc).toFixed(1)},${((y-meta.oy)*sc).toFixed(1)}`).join(' ');
     shape=`<svg class="pshape" width="${meta.w}" height="${meta.h}" viewBox="0 0 ${meta.w} ${meta.h}"><polygon points="${pts}"/></svg>`;
@@ -820,6 +844,7 @@ function renderPlan(){
   let selMsg='';
   if(sel){
     if(!selRes) selMsg='<span class="planWarn">'+sel+' is not on this drawing yet</span>';
+    else if(selRes.how==='manual') selMsg='<span class="planOk">'+sel+' placed by hand</span>';
     else if(selRes.how==='number') selMsg='<span class="planOk">'+sel+' matched on the drawing as '+selRes.code+'</span>';
   }
   note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} units available on this floor${meta.extra?' · '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
@@ -1249,6 +1274,201 @@ $('refreshBtn').addEventListener('click',()=>loadUnits(true));
 $('dpDate').valueAsDate=new Date();
 applyBuildingParam();
 loadUnits(false);
+</script><script>/* ============ Manual placement of a unit on the floor plan ============
+   Pick the unit, tap its place on the drawing (Point) or tap its corners (Outline), Save.
+   Saved on this device; a manual placement always wins over the automatic match. */
+(function(){
+  var EDIT={on:false, mode:'point', draft:null, down:null};
+  function $(id){ return document.getElementById(id); }
+  function msg(t){ var m=$('planEditMsg'); if(m) m.textContent=t||''; }
+  function barEl(){ return $('planEditBar'); }
+  function meta(){ return (typeof PLAN_ST!=='undefined'&&PLAN_ST.key&&typeof PLAN_PAGES!=='undefined')?PLAN_PAGES[PLAN_ST.key]:null; }
+  function stageEl(){ return $('planStage'); }
+  function pageNo(){ return (typeof PLAN_ST!=='undefined'&&PLAN_ST.key)?parseInt(PLAN_ST.key.split('-')[0],10):null; }
+  function unitCode(){ var s=$('unit'); return s?s.value:''; }
+
+  function ensureUI(){
+    var tools=$('planTools');
+    if(tools&&!$('planEdit')){
+      var b=document.createElement('button');
+      b.type='button'; b.id='planEdit'; b.className='edit'; b.textContent='\u270E';
+      b.setAttribute('aria-label','Place a unit on the drawing by hand');
+      b.addEventListener('click',function(e){ e.stopPropagation(); if(EDIT.on) stop(); else start(); });
+      tools.appendChild(b);
+    }
+    var box=document.querySelector('.planBox');
+    if(box&&!barEl()){
+      var d=document.createElement('div');
+      d.id='planEditBar'; d.hidden=true;
+      d.innerHTML='<button type="button" data-a="point">Point</button>'+
+        '<button type="button" data-a="outline">Outline</button>'+
+        '<button type="button" data-a="undo">Undo</button>'+
+        '<button type="button" data-a="save">Save</button>'+
+        '<button type="button" data-a="remove">Remove</button>'+
+        '<button type="button" data-a="export">Export</button>'+
+        '<button type="button" data-a="close">Close</button>'+
+        '<span id="planEditMsg"></span>';
+      d.addEventListener('click',function(e){
+        var b=e.target.closest('button'); if(!b) return;
+        e.stopPropagation(); e.preventDefault(); act(b.getAttribute('data-a'));
+      });
+      box.appendChild(d);
+    }
+  }
+
+  function setMode(m){
+    EDIT.mode=m; EDIT.draft=null;
+    var bar=barEl(); if(!bar) return;
+    bar.querySelector('[data-a="point"]').classList.toggle('on',m==='point');
+    bar.querySelector('[data-a="outline"]').classList.toggle('on',m==='outline');
+    draftRender();
+    msg(m==='outline'?'Tap the corners of the unit, then Save':'Tap the unit on the drawing');
+  }
+
+  function start(){
+    if(typeof PLAN_ST==='undefined'||!PLAN_ST.key){ toast('Choose a building and floor first'); return; }
+    if(!unitCode()){ toast('Choose a unit first'); return; }
+    ensureUI();
+    EDIT.on=true; EDIT.down=null;
+    if(barEl()) barEl().hidden=false;
+    var e=$('planEdit'); if(e) e.classList.add('on');
+    var w=$('planWrap'); if(w) w.classList.add('editing');
+    setMode('point');
+  }
+  function stop(){
+    EDIT.on=false; EDIT.down=null; EDIT.draft=null;
+    if(barEl()) barEl().hidden=true;
+    var e=$('planEdit'); if(e) e.classList.remove('on');
+    var w=$('planWrap'); if(w) w.classList.remove('editing');
+    var d=$('planDraft'); if(d) d.remove();
+  }
+
+  function toPdf(ev){
+    var st=stageEl(), m=meta();
+    if(!st||!m) return null;
+    var r=st.getBoundingClientRect(), s=(PLAN_ST.fit*PLAN_ST.zoom)||1;
+    if(!r.width||!s) return null;
+    var px=(ev.clientX-r.left)/s, py=(ev.clientY-r.top)/s;
+    return [px/m.scale+m.ox, py/m.scale+m.oy];
+  }
+
+  function draftRender(){
+    var st=stageEl(), m=meta(), d=EDIT.draft;
+    var old=$('planDraft');
+    if(!st||!m||!d){ if(old) old.remove(); return; }
+    var svg=old;
+    if(!svg){
+      svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.id='planDraft'; svg.setAttribute('class','pdraft');
+      svg.setAttribute('width',m.w); svg.setAttribute('height',m.h);
+      svg.setAttribute('viewBox','0 0 '+m.w+' '+m.h);
+      st.appendChild(svg);
+    }
+    var sc=m.scale, ox=m.ox, oy=m.oy, h='';
+    if(d.poly&&d.poly.length){
+      var pts=d.poly.map(function(q){ return ((q[0]-ox)*sc).toFixed(1)+','+((q[1]-oy)*sc).toFixed(1); }).join(' ');
+      h+='<polyline points="'+pts+'"/>';
+      d.poly.forEach(function(q){ h+='<circle cx="'+((q[0]-ox)*sc).toFixed(1)+'" cy="'+((q[1]-oy)*sc).toFixed(1)+'" r="5"/>'; });
+    }
+    if(d.cx!==undefined){
+      h+='<circle cx="'+((d.cx-ox)*sc).toFixed(1)+'" cy="'+((d.cy-oy)*sc).toFixed(1)+'" r="9"/>';
+    }
+    svg.innerHTML=h;
+  }
+
+  function place(x,y){
+    var pg=pageNo(); if(!pg) return;
+    x=Math.round(x*10)/10; y=Math.round(y*10)/10;
+    if(EDIT.mode==='outline'){
+      if(!EDIT.draft||!EDIT.draft.poly) EDIT.draft={p:pg,poly:[]};
+      EDIT.draft.poly.push([x,y]);
+      msg('Outline: '+EDIT.draft.poly.length+' point'+(EDIT.draft.poly.length===1?'':'s')+' · tap Save when it is closed');
+    } else {
+      EDIT.draft={p:pg,cx:x,cy:y,w:45.88,h:16.43};
+      msg('Position set · tap Save');
+    }
+    draftRender();
+  }
+
+  function saveDraft(){
+    var code=unitCode(), d=EDIT.draft;
+    if(!code){ msg('Choose a unit first'); return; }
+    if(!d){ msg('Tap the drawing first'); return; }
+    var rec=null;
+    if(d.poly&&d.poly.length>=3){
+      var xs=d.poly.map(function(q){return q[0];}), ys=d.poly.map(function(q){return q[1];});
+      var minx=Math.min.apply(null,xs), maxx=Math.max.apply(null,xs), miny=Math.min.apply(null,ys), maxy=Math.max.apply(null,ys);
+      rec={p:d.p,cx:(minx+maxx)/2,cy:(miny+maxy)/2,w:maxx-minx,h:maxy-miny,poly:d.poly,ts:Date.now()};
+    } else if(d.cx!==undefined){
+      rec={p:d.p,cx:d.cx,cy:d.cy,w:d.w,h:d.h,ts:Date.now()};
+    }
+    if(!rec){ msg(d.poly&&d.poly.length?'An outline needs at least three points':'Tap the drawing first'); return; }
+    manualSet(code,rec);
+    toast('Saved '+code);
+    stop(); renderPlan();
+  }
+
+  function removeDraft(){
+    var code=unitCode();
+    if(!code) return;
+    if(!manualGet(code)){ msg('This unit is on automatic already'); return; }
+    manualSet(code,null);
+    toast('Removed '+code+' · back to automatic');
+    stop(); renderPlan();
+  }
+
+  function exportAll(){
+    var m=manualAll(), n=Object.keys(m).length;
+    var payload={project:'9NORTH',kind:'manual-placements',version:1,exported:new Date().toISOString(),placements:m};
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='9north-manual-placements.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },5000);
+    msg('Exported '+n+' placement'+(n===1?'':'s'));
+  }
+
+  function act(a){
+    if(a==='point'||a==='outline') return setMode(a);
+    if(a==='undo'){ if(EDIT.draft&&EDIT.draft.poly){ EDIT.draft.poly.pop(); if(!EDIT.draft.poly.length) EDIT.draft=null; draftRender(); msg(EDIT.draft?'Outline: '+EDIT.draft.poly.length+' points':'Tap the corners of the unit'); } return; }
+    if(a==='save') return saveDraft();
+    if(a==='remove') return removeDraft();
+    if(a==='export') return exportAll();
+    if(a==='close') return stop();
+  }
+
+  var wrap=$('planWrap');
+  if(wrap){
+    wrap.addEventListener('pointerdown',function(e){
+      if(!EDIT.on) return;
+      if(e.target.closest&&(e.target.closest('#planEditBar')||e.target.closest('.planTools'))) return;
+      e.stopPropagation(); e.preventDefault();
+      EDIT.down={x:e.clientX,y:e.clientY,moved:0,id:e.pointerId};
+      try{ e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId); }catch(err){}
+    },true);
+    wrap.addEventListener('pointermove',function(e){
+      if(!EDIT.on||!EDIT.down||e.pointerId!==EDIT.down.id) return;
+      e.stopPropagation();
+      var d=Math.hypot(e.clientX-EDIT.down.x,e.clientY-EDIT.down.y);
+      if(d>EDIT.down.moved) EDIT.down.moved=d;
+    },true);
+    wrap.addEventListener('pointerup',function(e){
+      if(!EDIT.on||!EDIT.down||e.pointerId!==EDIT.down.id) return;
+      e.stopPropagation();
+      var moved=EDIT.down.moved; EDIT.down=null;
+      if(moved>12) return;
+      var p=toPdf(e); if(p) place(p[0],p[1]);
+    },true);
+  }
+
+  /* keep the editor present after every plan re-render */
+  var _rp=window.renderPlan;
+  if(typeof _rp==='function'){
+    window.renderPlan=function(){ var r=_rp.apply(this,arguments); ensureUI(); if(EDIT.on){ var e=$('planEdit'); if(e) e.classList.add('on'); if(barEl()) barEl().hidden=false; var w=$('planWrap'); if(w) w.classList.add('editing'); draftRender(); } return r; };
+  }
+  ensureUI();
+  window.__manualEditor={start:start,stop:stop,save:saveDraft,remove:removeDraft,exportAll:exportAll,state:EDIT};
+})();
 </script></body>
 </html>
 
