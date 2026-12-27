@@ -756,15 +756,15 @@ document.addEventListener('keydown',e=>{
    var w=bb2.max.x-bb2.min.x, dep=bb2.max.z-bb2.min.z, h=bb2.max.y;
 
    scene=new three.Scene();
-   var mat=new three.MeshStandardMaterial({color:0xded2be,roughness:0.75,metalness:0.0,flatShading:!d.nrm});
+   var mat=new three.MeshStandardMaterial({color:0xcfc0a6,roughness:0.78,metalness:0.0,flatShading:!d.nrm});
    var mesh=new three.Mesh(g,mat);
    mesh.castShadow=true; mesh.receiveShadow=true;
    scene.add(mesh);
 
-   var hemi=new three.HemisphereLight(0xf7f2e6,0x2b332a,1.05);
+   var hemi=new three.HemisphereLight(0xf3ecdc,0x2a3129,0.55);
    scene.add(hemi);
-   var sun=new three.DirectionalLight(0xfff1d6,2.0);
-   sun.position.set(SPAN*0.52,SPAN*0.95,SPAN*0.44);
+   var sun=new three.DirectionalLight(0xfff0d2,1.55);
+   sun.position.set(SPAN*0.60,SPAN*0.78,SPAN*0.50);
    sun.castShadow=true;
    sun.shadow.mapSize.set(2048,2048);
    var R=Math.max(w,dep)*0.62;
@@ -774,14 +774,15 @@ document.addEventListener('keydown',e=>{
    sun.shadow.bias=-0.0006;
    sun.shadow.normalBias=0.8;
    sun.shadow.radius=3;
+   sun.shadow.camera.updateProjectionMatrix();
    scene.add(sun); scene.add(sun.target);
-   var fill=new three.DirectionalLight(0xa8c2c6,0.32);
+   var fill=new three.DirectionalLight(0xa8c2c6,0.22);
    fill.position.set(-SPAN*0.6,SPAN*0.42,-SPAN*0.5);
    scene.add(fill);
 
    var ground=new three.Mesh(
      new three.PlaneGeometry(SPAN*6,SPAN*6),
-     new three.MeshStandardMaterial({color:0x202b21,roughness:1,metalness:0})
+     new three.MeshStandardMaterial({color:0x2f3b31,roughness:1,metalness:0})
    );
    ground.rotation.x=-Math.PI/2;
    ground.position.y=-0.03;
@@ -789,8 +790,8 @@ document.addEventListener('keydown',e=>{
    scene.add(ground);
 
    var fit=Math.max(w,dep);
-   target={x:0,y:h*0.42,z:0};
-   radius=clampR(fit*0.92+h*0.85);
+   target={x:0,y:h*0.45,z:0};
+   radius=clampR(fit*1.02+h*1.0);
    theta=-0.66; phi=0.95;
    camera=new three.PerspectiveCamera(40,1,1,SPAN*14);
 
@@ -798,7 +799,7 @@ document.addEventListener('keydown',e=>{
    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,(window.innerWidth<900?1.6:2)));
    renderer.outputColorSpace=three.SRGBColorSpace;
    renderer.toneMapping=three.ACESFilmicToneMapping;
-   renderer.toneMappingExposure=1.08;
+   renderer.toneMappingExposure=0.9;
    renderer.shadowMap.enabled=true;
    renderer.shadowMap.type=three.PCFSoftShadowMap;
    renderer.shadowMap.autoUpdate=false;
