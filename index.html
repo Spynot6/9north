@@ -673,10 +673,32 @@ function resolvePlan(u){
   if(PLAN_UNITS[u.code]) return {code:u.code,pu:PLAN_UNITS[u.code],how:'code'};
   const p=planCodeParts(u.code); if(!p) return null;
   const hit=planIndex()[p.b+':'+p.n];
-  if(hit&&String(u.b||'').toUpperCase()===p.b) return {code:hit.code,pu:hit.pu,how:'number'};
+  if(hit&&String(u.b||'').toUpperCase()===p.b){
+    /* only accept a number match that sits on this unit's own floor drawing */
+    const want=pageForFloor(u.b,u.level);
+    if(!want||parseInt(want.split('-')[0],10)===hit.pu.p) return {code:hit.code,pu:hit.pu,how:'number'};
+  }
+  return null;
+}
+/* Which drawing belongs to a building + floor, taken from the page's own floor label,
+   so a floor keeps its drawing even when none of its sheet units can be matched yet. */
+const PAGE_FLOOR=[['أرضي','Ground'],['أول','First'],['ثاني','Second'],['ثالث','Third'],['رابع','Fourth'],['روف','Roof'],['بدروم','Skylight'],['سكاي','Skylight']];
+function pageFloorLabel(key){
+  const f=String((PLAN_PAGES[key]&&PLAN_PAGES[key].floor)||'');
+  for(let i=0;i<PAGE_FLOOR.length;i++){ if(f.indexOf(PAGE_FLOOR[i][0])>=0) return PAGE_FLOOR[i][1]; }
+  return '';
+}
+function pageForFloor(b,floor){
+  if(typeof PLAN_PAGES==='undefined') return null;
+  for(const key in PLAN_PAGES){
+    if(key.split('-')[1]!==b) continue;
+    if(pageFloorLabel(key)===String(floor||'')) return key;
+  }
   return null;
 }
 function planViewKey(b,floor){
+  const direct=pageForFloor(b,floor);
+  if(direct) return direct;
   const u=UNITS.find(x=>x.b===b&&x.level===floor&&resolvePlan(x));
   if(!u) return null;
   const k=resolvePlan(u).pu.p+'-'+b;
@@ -847,7 +869,7 @@ function renderPlan(){
     else if(selRes.how==='manual') selMsg='<span class="planOk">'+sel+' placed by hand</span>';
     else if(selRes.how==='number') selMsg='<span class="planOk">'+sel+' matched on the drawing as '+selRes.code+'</span>';
   }
-  note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} units available on this floor${meta.extra?' · '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
+  note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} unit${n===1?'':'s'} available on this floor${meta.extra?' · '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
 }
 
 /* ============ Reverse search ============ */
