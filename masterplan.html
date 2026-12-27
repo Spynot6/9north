@@ -762,10 +762,10 @@ document.addEventListener('keydown',e=>{
  }
  function stoneWindowTex(){
    return texCanvas(256,256,function(t,w,h){
-     t.fillStyle='#e9e0cc'; t.fillRect(0,0,w,h);
-     t.fillStyle='#f2ebd9'; t.fillRect(0,0,w,26);
-     t.fillStyle='#d8ceb8'; t.fillRect(0,26,w,4);
-     t.fillStyle='#c9bfa8'; t.fillRect(0,0,5,h);
+     t.fillStyle='#ddd2b9'; t.fillRect(0,0,w,h);
+     t.fillStyle='#e7ddc6'; t.fillRect(0,0,w,26);
+     t.fillStyle='#cabfa6'; t.fillRect(0,26,w,4);
+     t.fillStyle='#bcb096'; t.fillRect(0,0,5,h);
      t.fillStyle='#2f4046'; t.fillRect(34,54,188,150);
      var g=t.createLinearGradient(34,54,222,204);
      g.addColorStop(0,'#4a6067'); g.addColorStop(.45,'#2b3a40'); g.addColorStop(1,'#1e2b30');
@@ -794,7 +794,7 @@ document.addEventListener('keydown',e=>{
    var GF=4.2, levels=Math.max(2,Math.round(h/STOREY)), up=h-GF, nUp=levels-1;
    var winTex=stoneWindowTex(); winTex.repeat.set(1/3.6,1/3.45);
    var shopTex=storefrontTex(); shopTex.repeat.set(1/6.4,1/GF);
-   var stoneMat=new three.MeshStandardMaterial({color:0xefe7d4,roughness:0.85,metalness:0.03,side:three.DoubleSide});
+   var stoneMat=new three.MeshStandardMaterial({color:0xe2d8c1,roughness:0.88,metalness:0.03,side:three.DoubleSide});
    var glassMat=new three.MeshStandardMaterial({map:shopTex,roughness:0.3,metalness:0.35,side:three.DoubleSide});
    var upperMat=new three.MeshStandardMaterial({map:winTex,roughness:0.72,metalness:0.06,side:three.DoubleSide});
    var gf=new three.Mesh(facadeGeoRange(w,0,GF),glassMat); grp.add(gf);
@@ -802,12 +802,12 @@ document.addEventListener('keydown',e=>{
    var bandPoly=offsetPoly(w,0.28), cornPoly=offsetPoly(w,0.40), parPoly=offsetPoly(w,0.18);
    for(var k=0;k<nUp;k++){
      var y=GF+k*(up/nUp);
-     var band=prism(bandPoly,0.30,0xefe7d4,y-0.15); grp.add(band);
+     var band=prism(bandPoly,0.30,0xe6dcc4,y-0.15); grp.add(band);
    }
-   var corn=prism(cornPoly,0.5,0xf4ecd9,h-0.5); grp.add(corn);
-   var roofSlab=prism(w,0.25,0x8a8474,h); grp.add(roofSlab);
+   var corn=prism(cornPoly,0.5,0xece2ca,h-0.5); grp.add(corn);
+   var roofSlab=prism(offsetPoly(w,-0.5),0.22,0x6d675a,h-0.02); grp.add(roofSlab);
    var par=new three.Mesh(sideGeoRange(parPoly,h,h+0.95),stoneMat); grp.add(par);
-   var parTop=prism(parPoly,0.12,0xf4ecd9,h+0.95); grp.add(parTop);
+   var parTop=prism(parPoly,0.12,0xece2ca,h+0.95); grp.add(parTop);
    var plinth=prism(w,0.9,0xa9a191,-0.9); grp.add(plinth);
    /* entrance on the edge that faces the site centre */
    var cx=0,cz=0; w.forEach(function(p){cx+=p[0];cz+=p[1];}); cx/=w.length; cz/=w.length;
