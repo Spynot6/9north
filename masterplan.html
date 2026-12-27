@@ -189,7 +189,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
  <button id="m3dClose" type="button">← Back to masterplan</button>
  <div id="m3dInfo" hidden></div>
  <div id="m3dHint">Drag to orbit · pinch or scroll to zoom · right-drag or two fingers to pan</div>
- <div id="m3dNote">Massing model — volumes and heights only, not the final design.</div>
+ <div id="m3dNote">Massing model — building 6 shown in detail for comparison, not the final design.</div>
 </div></section></main><div class="paper-veil" id="paperVeil" hidden>
 <div class="paper" role="dialog" aria-modal="true" aria-label="Inventory - building units">
 <button class="paper-close" id="paperClose" aria-label="Close">✕</button>
@@ -960,7 +960,7 @@ document.addEventListener('keydown',e=>{
    loadThree(function(){
      if(!build()){ fail(); return; }
      ready=true;
-     if(noteEl) noteEl.textContent='Massing model — volumes and heights only, not the final design.';
+     if(noteEl) noteEl.textContent='Massing model — building 6 shown in detail for comparison, not the final design.';
      start();
    });
  }
