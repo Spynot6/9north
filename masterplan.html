@@ -791,7 +791,10 @@ document.addEventListener('keydown',e=>{
    scene.add(ground);
 
    target={x:0,y:h*0.45,z:0};
-   MODELBOX={w:w,d:dep,h:h,R:0.5*Math.sqrt(w*w+dep*dep+h*h)};
+   var pa=g.attributes.position.array, vcount=pa.length/3;
+   var stride=Math.max(1,Math.floor(vcount/1200)), pts=[];
+   for(var pi=0;pi<vcount;pi+=stride) pts.push(new three.Vector3(pa[pi*3],pa[pi*3+1],pa[pi*3+2]));
+   MODELBOX={w:w,d:dep,h:h,pts:pts};
    theta=-0.66; phi=0.95;
    camera=new three.PerspectiveCamera(40,1,1,SPAN*14);
 
@@ -824,17 +827,21 @@ document.addEventListener('keydown',e=>{
  /* distance that fits the model box into the current screen shape, phones included */
  function frameDistance(){
    if(!camera||!MODELBOX) return radius;
-   var b=MODELBOX, cy=target.y, pts=[];
-   [-b.w/2,b.w/2].forEach(function(x){ [-cy,b.h-cy].forEach(function(y){ [-b.d/2,b.d/2].forEach(function(z){ pts.push(new three.Vector3(x,y,z)); }); }); });
-   var r=Math.max(b.w,b.d,b.h)*1.5, m, v, next;
-   for(var it=0;it<14;it++){
+   var b=MODELBOX, pts=b.pts, r=Math.max(b.w,b.d,b.h)*1.4, m=0, v, next;
+   for(var it=0;it<16;it++){
      place(r); m=0;
-     for(var p=0;p<pts.length;p++){ v=pts[p].clone().project(camera); m=Math.max(m,Math.abs(v.x),Math.abs(v.y)); }
+     for(var p=0;p<pts.length;p++){
+       v=pts[p].clone().project(camera);
+       if(!isFinite(v.x)||!isFinite(v.y)) continue;
+       if(Math.abs(v.x)>m) m=Math.abs(v.x);
+       if(Math.abs(v.y)>m) m=Math.abs(v.y);
+     }
      if(!isFinite(m)||m<=0.0001) break;
-     next=r*(m/0.86);
-     if(Math.abs(next-r)/r<0.004){ r=next; break; }
+     next=r*(m/0.9);
+     if(Math.abs(next-r)/r<0.003){ r=next; break; }
      r=next;
    }
+   window.__m3dDbg={r:Math.round(r),m:Math.round(m*100)/100,aspect:Math.round(camera.aspect*100)/100,pts:pts.length};
    return r;
  }
  function draw(){ if(!open||!renderer) return; place(); renderer.render(scene,camera); }
