@@ -132,7 +132,22 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
 #pwGate.bad input{border-color:#91292A}
 @media (max-width:420px){#pwGate{padding:14px}#pwGate .pwcard{padding:22px 18px}#pwGate h1{font-size:18px}#pwGate p.pwsub{margin-bottom:14px}}
 </style>
-<script>try{if(localStorage.getItem('northGate')==='1'){document.documentElement.className+=' pw-ok';}}catch(e){}</script>
+<style id="m3dCss">
+/* ---- 3D model view (added Dec 27) ---- */
+#m3d{position:absolute;inset:0;z-index:30;background:radial-gradient(130% 95% at 50% 0%,#26342b 0%,#121b14 62%,#0d1310 100%);direction:ltr;touch-action:none;overscroll-behavior:contain}
+#m3d[hidden]{display:none!important}
+#m3dCanvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#m3dClose{position:absolute;top:14px;left:13px;z-index:2;padding:10px 15px;background:#f2ecdf;color:#27372b;border:1px solid #e1c296;border-radius:5px;font-size:12px;min-height:44px;box-shadow:0 4px 18px #0005}
+#m3dClose:hover{background:#fff}
+#m3dNote{position:absolute;bottom:14px;right:13px;z-index:2;max-width:58%;background:#17231ce6;border:1px solid #ffffff25;border-radius:5px;padding:8px 11px;font-size:10.5px;line-height:1.6;color:#e7d9c0;pointer-events:none}
+#m3dHint{position:absolute;bottom:14px;left:13px;z-index:2;background:#17231ce6;border:1px solid #ffffff25;border-radius:5px;padding:8px 11px;font-size:10.5px;color:#cfc3ab;pointer-events:none}
+#m3dLoad{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#0f1611ee;color:#f0e3ca;font-size:12.5px;letter-spacing:.3px}
+#m3dLoad[hidden]{display:none!important}
+#m3dLoad span{padding:12px 18px;border:1px solid #ffffff22;border-radius:6px;background:#17231ce6}
+#m3dBtn{width:auto!important;padding:0 13px!important;font-size:12px!important;letter-spacing:.4px}
+#m3dBtn.on{background:#e5c798!important;color:#19271d!important;border-color:#e5c798!important}
+@media(max-width:850px){#m3dHint{display:none}#m3dNote{font-size:9.5px;max-width:62%}#m3dBtn{width:36px!important;padding:0!important;font-size:10px!important}}
+</style><script>try{if(localStorage.getItem('northGate')==='1'){document.documentElement.className+=' pw-ok';}}catch(e){}</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -170,7 +185,15 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
   i.addEventListener('input',function(){ G.className=''; });
 })();
 </script>
-<main class="layout"><section class="scene" aria-label="Interactive masterplan"><div class="viewport" id="viewport"><div class="canvas" id="canvas"><img class="master-image" src="9-clarity-3-masterplan-render.webp" alt="Aerial render of the 9NORTH project by Najdar"><img class="closeup-image" id="closeupImage" alt="" decoding="async" hidden><svg viewBox="0 0 1435 801" aria-label="Provisional zones confirming the building layout"><polygon tabindex="0" role="button" aria-label="Provisional zone 1" data-zone="1" class="zone" points="184,300 194,291 194,277 270,255 295,245 329,263 330,284 311,292 308,374 288,394 231,421 215,419 206,402 200,352"><title>Zone 1 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 2" data-zone="2" class="zone" points="296,245 455,181 454,164 474,146 572,116 602,136 600,145 535,167 529,193 524,249 511,302 491,349 472,398 451,463 434,507 302,497 301,457 303,416 310,389 331,322 329,283 330,263"><title>Zone 2 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 3" data-zone="3" class="zone" points="537,161 586,144 721,210 726,218 716,300 719,354 712,431 699,452 581,441 579,425 590,335 612,279 627,223 585,202 552,186 537,179"><title>Zone 3 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 4" data-zone="4" class="zone" points="617,115 838,31 891,50 893,87 855,98 850,124 838,130 835,88 682,149 683,186 619,158"><title>Zone 4 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 5" data-zone="5" class="zone" points="850,94 897,76 963,112 1069,169 1088,171 1187,192 1185,217 1172,251 1165,298 1141,333 1052,302 1047,273 1003,261 985,226 919,204 942,160 892,136 852,115"><title>Zone 5 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 6" data-zone="6" class="zone" points="714,149 793,121 838,137 846,157 882,170 916,158 942,160 919,193 975,236 1017,262 1021,279 1012,301 1010,350 997,368 924,388 895,377 895,357 854,326 809,291 767,260 735,239 717,223"><title>Zone 6 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 7" data-zone="7" class="zone" points="1074,341 1184,370 1187,394 1171,453 1162,475 1141,519 1066,500 1040,489 1038,479 991,466 992,440 1022,393"><title>Zone 7 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 8" data-zone="8" class="zone" points="754,469 854,422 959,478 972,495 1062,550 1065,577 1049,603 978,644 950,637 904,615 902,599 851,571 831,568 791,540 790,526 755,509"><title>Zone 8 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 9" data-zone="9" class="zone" points="524,503 556,489 580,491 600,500 653,502 676,516 674,539 741,556 744,574 834,584 842,596 813,699 799,725 752,716 645,685 642,714 556,714 493,701 486,677 489,639 501,577"><title>Zone 9 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Sunken plaza" data-zone="10" class="zone plaza-zone" points="783,331 796,330 809,335 817,345 817,357 823,370 839,384 857,399 859,405 847,410 828,415 809,418 787,413 774,406 778,394 785,379 787,368 786,360 780,352 776,343 778,336"></polygon></svg><button class="marker" style="left:17.56098%;top:41.57303%" data-zone="1" aria-label="Open provisional zone 1">1</button><button class="marker" style="left:29.40767%;top:35.33084%" data-zone="2" aria-label="Open provisional zone 2">2</button><button class="marker" style="left:46.06272%;top:37.95256%" data-zone="3" aria-label="Open provisional zone 3">3</button><button class="marker" style="left:51.63763%;top:13.10861%" data-zone="4" aria-label="Open provisional zone 4">4</button><button class="marker" style="left:75.19164%;top:28.83895%" data-zone="5" aria-label="Open provisional zone 5">5</button><button class="marker" style="left:62.57840%;top:33.70787%" data-zone="6" aria-label="Open provisional zone 6">6</button><button class="marker" style="left:76.58537%;top:52.55930%" data-zone="7" aria-label="Open provisional zone 7">7</button><button class="marker" style="left:62.99652%;top:65.91760%" data-zone="8" aria-label="Open provisional zone 8">8</button><button class="marker" style="left:43.97213%;top:76.02996%" data-zone="9" aria-label="Open provisional zone 9">9</button></div></div><div class="closeup-actions" id="closeupActions"><button class="inv-closeup" id="invCloseup" hidden>Inventory</button><button class="entrance-button" id="entranceButton" aria-label="Entrance - enter building 6" hidden>Entrance ↗</button></div><div class="entrance-player" id="entrancePlayer" hidden><img class="walk-image" id="walkImage" alt=""><div class="walk-caption" id="walkCaption" role="status"></div><button class="walk-exit" id="walkExit">← Back to masterplan</button><button class="walk-play" id="walkPlay" hidden>Continue ▶</button><video id="entranceVideo" playsinline webkit-playsinline preload="none" aria-label="Walkthrough inside building 6"></video></div><div class="veil" id="veil"></div><div class="zone-tip" id="zoneTip" hidden></div><button class="back-plan" id="backPlan" hidden>← Back to masterplan</button><div class="controls"><a class="quote-link" href="./?v=5">Quote generator ↗</a><button id="reset" aria-label="Full plan view">All</button></div><div class="scene-note" id="sceneNote" role="status">Layout preview only · numbers are provisional, not building codes</div><button class="inv-hover" id="invHover" hidden>Inventory</button></section></main><div class="paper-veil" id="paperVeil" hidden>
+<main class="layout"><section class="scene" aria-label="Interactive masterplan">
+<div id="m3d" hidden>
+ <canvas id="m3dCanvas" aria-label="3D model of the 9NORTH complex"></canvas>
+ <button id="m3dClose" type="button">← Back to masterplan</button>
+ <div id="m3dHint">Drag to orbit · pinch or scroll to zoom · right-drag or two fingers to pan</div>
+ <div id="m3dNote">3D model · plain stone finish, not the final design</div>
+ <div id="m3dLoad"><span>Loading the 3D model…</span></div>
+</div>
+<div class="viewport" id="viewport"><div class="canvas" id="canvas"><img class="master-image" src="9-clarity-3-masterplan-render.webp" alt="Aerial render of the 9NORTH project by Najdar"><img class="closeup-image" id="closeupImage" alt="" decoding="async" hidden><svg viewBox="0 0 1435 801" aria-label="Provisional zones confirming the building layout"><polygon tabindex="0" role="button" aria-label="Provisional zone 1" data-zone="1" class="zone" points="184,300 194,291 194,277 270,255 295,245 329,263 330,284 311,292 308,374 288,394 231,421 215,419 206,402 200,352"><title>Zone 1 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 2" data-zone="2" class="zone" points="296,245 455,181 454,164 474,146 572,116 602,136 600,145 535,167 529,193 524,249 511,302 491,349 472,398 451,463 434,507 302,497 301,457 303,416 310,389 331,322 329,283 330,263"><title>Zone 2 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 3" data-zone="3" class="zone" points="537,161 586,144 721,210 726,218 716,300 719,354 712,431 699,452 581,441 579,425 590,335 612,279 627,223 585,202 552,186 537,179"><title>Zone 3 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 4" data-zone="4" class="zone" points="617,115 838,31 891,50 893,87 855,98 850,124 838,130 835,88 682,149 683,186 619,158"><title>Zone 4 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 5" data-zone="5" class="zone" points="850,94 897,76 963,112 1069,169 1088,171 1187,192 1185,217 1172,251 1165,298 1141,333 1052,302 1047,273 1003,261 985,226 919,204 942,160 892,136 852,115"><title>Zone 5 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 6" data-zone="6" class="zone" points="714,149 793,121 838,137 846,157 882,170 916,158 942,160 919,193 975,236 1017,262 1021,279 1012,301 1010,350 997,368 924,388 895,377 895,357 854,326 809,291 767,260 735,239 717,223"><title>Zone 6 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 7" data-zone="7" class="zone" points="1074,341 1184,370 1187,394 1171,453 1162,475 1141,519 1066,500 1040,489 1038,479 991,466 992,440 1022,393"><title>Zone 7 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 8" data-zone="8" class="zone" points="754,469 854,422 959,478 972,495 1062,550 1065,577 1049,603 978,644 950,637 904,615 902,599 851,571 831,568 791,540 790,526 755,509"><title>Zone 8 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Provisional zone 9" data-zone="9" class="zone" points="524,503 556,489 580,491 600,500 653,502 676,516 674,539 741,556 744,574 834,584 842,596 813,699 799,725 752,716 645,685 642,714 556,714 493,701 486,677 489,639 501,577"><title>Zone 9 - provisional numbering</title></polygon><polygon tabindex="0" role="button" aria-label="Sunken plaza" data-zone="10" class="zone plaza-zone" points="783,331 796,330 809,335 817,345 817,357 823,370 839,384 857,399 859,405 847,410 828,415 809,418 787,413 774,406 778,394 785,379 787,368 786,360 780,352 776,343 778,336"></polygon></svg><button class="marker" style="left:17.56098%;top:41.57303%" data-zone="1" aria-label="Open provisional zone 1">1</button><button class="marker" style="left:29.40767%;top:35.33084%" data-zone="2" aria-label="Open provisional zone 2">2</button><button class="marker" style="left:46.06272%;top:37.95256%" data-zone="3" aria-label="Open provisional zone 3">3</button><button class="marker" style="left:51.63763%;top:13.10861%" data-zone="4" aria-label="Open provisional zone 4">4</button><button class="marker" style="left:75.19164%;top:28.83895%" data-zone="5" aria-label="Open provisional zone 5">5</button><button class="marker" style="left:62.57840%;top:33.70787%" data-zone="6" aria-label="Open provisional zone 6">6</button><button class="marker" style="left:76.58537%;top:52.55930%" data-zone="7" aria-label="Open provisional zone 7">7</button><button class="marker" style="left:62.99652%;top:65.91760%" data-zone="8" aria-label="Open provisional zone 8">8</button><button class="marker" style="left:43.97213%;top:76.02996%" data-zone="9" aria-label="Open provisional zone 9">9</button></div></div><div class="closeup-actions" id="closeupActions"><button class="inv-closeup" id="invCloseup" hidden>Inventory</button><button class="entrance-button" id="entranceButton" aria-label="Entrance - enter building 6" hidden>Entrance ↗</button></div><div class="entrance-player" id="entrancePlayer" hidden><img class="walk-image" id="walkImage" alt=""><div class="walk-caption" id="walkCaption" role="status"></div><button class="walk-exit" id="walkExit">← Back to masterplan</button><button class="walk-play" id="walkPlay" hidden>Continue ▶</button><video id="entranceVideo" playsinline webkit-playsinline preload="none" aria-label="Walkthrough inside building 6"></video></div><div class="veil" id="veil"></div><div class="zone-tip" id="zoneTip" hidden></div><button class="back-plan" id="backPlan" hidden>← Back to masterplan</button><div class="controls"><a class="quote-link" href="./?v=5">Quote generator ↗</a><button id="m3dBtn" type="button" aria-label="Open the 3D model">3D</button><button id="reset" aria-label="Full plan view">All</button></div><div class="scene-note" id="sceneNote" role="status">Layout preview only · numbers are provisional, not building codes</div><button class="inv-hover" id="invHover" hidden>Inventory</button></section></main><div class="paper-veil" id="paperVeil" hidden>
 <div class="paper" role="dialog" aria-modal="true" aria-label="Inventory - building units">
 <button class="paper-close" id="paperClose" aria-label="Close">✕</button>
 <header class="paper-letterhead"><div class="paper-eyebrow">Available units<span>BUILDING INVENTORY</span></div><div class="paper-brand">9NORTH<small>PROJECT INVENTORY</small></div></header>
@@ -622,5 +645,282 @@ document.addEventListener('keydown',e=>{
  if(window.__planFromSplit&&planOpen){e.stopPropagation();e.preventDefault();__closePlanOverlay();return}
  if(splitOpen){e.stopPropagation();e.preventDefault();closeSplit()}
 },true);
+</script>
+<script>/* 3D view of the whole complex, built from the GLB model the client supplied.
+   The file is one fused mesh with no materials, so it gets a single stone material,
+   a hemisphere light, a sun with one static shadow pass, and a ground plane. */
+(function(){
+ var btn=document.getElementById('m3dBtn'), wrap=document.getElementById('m3d');
+ if(!btn||!wrap) return;
+ var canvas=document.getElementById('m3dCanvas'),
+     closeBtn=document.getElementById('m3dClose'),
+     noteEl=document.getElementById('m3dNote'),
+     loadEl=document.getElementById('m3dLoad'),
+     loadTxt=loadEl?loadEl.querySelector('span'):null;
+ var MODEL='9north-complex-3d.glb';
+ var three=null, renderer=null, scene=null, camera=null;
+ var open=false, ready=false, threeLoading=false, loadingModel=false;
+ var raf=0, target={x:0,y:0,z:0}, radius=230, theta=-0.66, phi=0.95;
+ var SPAN=200;
+
+ function setNote(t){ if(noteEl) noteEl.textContent=t; }
+ function setLoad(t){ if(loadTxt) loadTxt.textContent=t; }
+ function showLoad(t){ if(loadEl){ loadEl.hidden=false; setLoad(t); } }
+ function hideLoad(){ if(loadEl) loadEl.hidden=true; }
+ function fail(msg){ if(loadEl){ loadEl.hidden=false; setLoad(msg); } }
+ function now(){ return (window.performance&&performance.now)?performance.now():Date.now(); }
+ function clampR(r){ return Math.max(SPAN*0.3, Math.min(SPAN*3.2, r)); }
+
+ function loadThree(cb){
+   if(window.THREE){ three=window.THREE; return cb(); }
+   if(threeLoading) return;
+   threeLoading=true;
+   var s=document.createElement('script'); s.src='4-3-masterplan-three.min.js';
+   s.onload=function(){ three=window.THREE; threeLoading=false; if(three) cb(); else fail('The 3D view could not load on this device.'); };
+   s.onerror=function(){ threeLoading=false; fail('The 3D view could not load on this device.'); };
+   document.head.appendChild(s);
+ }
+
+ /* ---- minimal GLB reader: positions, optional normals, indices ---- */
+ var CT={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array};
+ var NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+ function readAccessor(json,bin,idx){
+   var a=json.accessors[idx], bv=json.bufferViews[a.bufferView];
+   var TA=CT[a.componentType], comps=NC[a.type]||1;
+   var elem=TA.BYTES_PER_ELEMENT, need=a.count*comps;
+   var stride=bv.byteStride||0, base=bin.start+(bv.byteOffset||0)+(a.byteOffset||0);
+   var out=new TA(need), dst=new Uint8Array(out.buffer);
+   if(!stride||stride===comps*elem){
+     dst.set(new Uint8Array(bin.buf,base,need*elem));
+   } else {
+     for(var k=0;k<a.count;k++){
+       dst.set(new Uint8Array(bin.buf,base+k*stride,comps*elem),k*comps*elem);
+     }
+   }
+   return out;
+ }
+ function parseGLB(buf){
+   var dv=new DataView(buf);
+   if(dv.getUint32(0,true)!==0x46546c67) throw new Error('not a glb');
+   var total=dv.getUint32(8,true), off=12, json=null, bin=null;
+   while(off+8<=total){
+     var clen=dv.getUint32(off,true), ctype=dv.getUint32(off+4,true), start=off+8;
+     if(ctype===0x4e4f534a) json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,start,clen)));
+     else if(ctype===0x004e4942) bin={buf:buf,start:start,len:clen};
+     off=start+clen;
+   }
+   if(!json||!bin) throw new Error('incomplete glb');
+   var parts=[];
+   (json.meshes||[]).forEach(function(m){
+     (m.primitives||[]).forEach(function(p){
+       if(p.mode!==undefined&&p.mode!==4) return;
+       if(!p.attributes||p.attributes.POSITION===undefined) return;
+       parts.push({
+         pos:readAccessor(json,bin,p.attributes.POSITION),
+         nrm:(p.attributes.NORMAL!==undefined)?readAccessor(json,bin,p.attributes.NORMAL):null,
+         idx:(p.indices!==undefined)?readAccessor(json,bin,p.indices):null
+       });
+     });
+   });
+   if(!parts.length) throw new Error('no mesh');
+   var verts=0, items=0, allN=true;
+   parts.forEach(function(g){ verts+=g.pos.length/3; items+=g.idx?g.idx.length:g.pos.length/3; if(!g.nrm) allN=false; });
+   var pos=new Float32Array(verts*3), nrm=allN?new Float32Array(verts*3):null;
+   var idx=(verts>65535)?new Uint32Array(items):new Uint16Array(items);
+   var vo=0, io=0;
+   parts.forEach(function(g){
+     pos.set(g.pos,vo*3);
+     if(nrm&&g.nrm) nrm.set(g.nrm,vo*3);
+     var n=g.pos.length/3;
+     if(g.idx){ for(var k=0;k<g.idx.length;k++) idx[io+k]=g.idx[k]+vo; io+=g.idx.length; }
+     else { for(var k2=0;k2<n;k2++) idx[io+k2]=vo+k2; io+=n; }
+     vo+=n;
+   });
+   return {pos:pos,nrm:nrm,idx:idx,verts:verts,tris:items/3};
+ }
+
+ function build(buf){
+   var d=parseGLB(buf);
+   var g=new three.BufferGeometry();
+   g.setAttribute('position',new three.BufferAttribute(d.pos,3));
+   if(d.nrm) g.setAttribute('normal',new three.BufferAttribute(d.nrm,3));
+   g.setIndex(new three.BufferAttribute(d.idx,1));
+   g.computeBoundingBox();
+   var bb=g.boundingBox, size=new three.Vector3(); bb.getSize(size);
+   var c=new three.Vector3(); bb.getCenter(c);
+   g.translate(-c.x,-bb.min.y,-c.z);
+   var s=SPAN/Math.max(size.x,size.z,0.0001);
+   g.scale(s,s,s);
+   g.computeBoundingBox();
+   var bb2=g.boundingBox;
+   var w=bb2.max.x-bb2.min.x, dep=bb2.max.z-bb2.min.z, h=bb2.max.y;
+
+   scene=new three.Scene();
+   var mat=new three.MeshStandardMaterial({color:0xded2be,roughness:0.75,metalness:0.0,flatShading:!d.nrm});
+   var mesh=new three.Mesh(g,mat);
+   mesh.castShadow=true; mesh.receiveShadow=true;
+   scene.add(mesh);
+
+   var hemi=new three.HemisphereLight(0xf7f2e6,0x2b332a,1.05);
+   scene.add(hemi);
+   var sun=new three.DirectionalLight(0xfff1d6,2.0);
+   sun.position.set(SPAN*0.52,SPAN*0.95,SPAN*0.44);
+   sun.castShadow=true;
+   sun.shadow.mapSize.set(2048,2048);
+   var R=Math.max(w,dep)*0.62;
+   sun.shadow.camera.left=-R; sun.shadow.camera.right=R;
+   sun.shadow.camera.top=R; sun.shadow.camera.bottom=-R;
+   sun.shadow.camera.near=1; sun.shadow.camera.far=SPAN*4;
+   sun.shadow.bias=-0.0006;
+   sun.shadow.normalBias=0.8;
+   sun.shadow.radius=3;
+   scene.add(sun); scene.add(sun.target);
+   var fill=new three.DirectionalLight(0xa8c2c6,0.32);
+   fill.position.set(-SPAN*0.6,SPAN*0.42,-SPAN*0.5);
+   scene.add(fill);
+
+   var ground=new three.Mesh(
+     new three.PlaneGeometry(SPAN*6,SPAN*6),
+     new three.MeshStandardMaterial({color:0x202b21,roughness:1,metalness:0})
+   );
+   ground.rotation.x=-Math.PI/2;
+   ground.position.y=-0.03;
+   ground.receiveShadow=true;
+   scene.add(ground);
+
+   var fit=Math.max(w,dep);
+   target={x:0,y:h*0.42,z:0};
+   radius=clampR(fit*0.92+h*0.85);
+   theta=-0.66; phi=0.95;
+   camera=new three.PerspectiveCamera(40,1,1,SPAN*14);
+
+   renderer=new three.WebGLRenderer({canvas:canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,(window.innerWidth<900?1.6:2)));
+   renderer.outputColorSpace=three.SRGBColorSpace;
+   renderer.toneMapping=three.ACESFilmicToneMapping;
+   renderer.toneMappingExposure=1.08;
+   renderer.shadowMap.enabled=true;
+   renderer.shadowMap.type=three.PCFSoftShadowMap;
+   renderer.shadowMap.autoUpdate=false;
+   renderer.shadowMap.needsUpdate=true;
+   window.__m3dTris=d.tris;
+   return true;
+ }
+
+ function resize(){
+   if(!renderer||!camera) return;
+   var w=wrap.clientWidth||1, h=wrap.clientHeight||1;
+   renderer.setSize(w,h,false);
+   camera.aspect=w/h; camera.updateProjectionMatrix();
+ }
+ function place(){
+   var sp=Math.sin(phi), cp=Math.cos(phi);
+   camera.position.set(target.x+radius*sp*Math.sin(theta),target.y+radius*cp,target.z+radius*sp*Math.cos(theta));
+   camera.lookAt(target.x,target.y,target.z);
+ }
+ function draw(){ if(!open||!renderer) return; place(); renderer.render(scene,camera); }
+ function requestDraw(){ if(!open||raf) return; raf=requestAnimationFrame(function(){ raf=0; draw(); }); }
+ function start(){ open=true; wrap.hidden=false; btn.classList.add('on'); resize(); draw(); }
+ function stop(){ open=false; wrap.hidden=true; btn.classList.remove('on'); if(raf){cancelAnimationFrame(raf);raf=0;} }
+
+ function fetchModel(cb){
+   fetch(MODEL,{cache:'force-cache'}).then(function(r){
+     if(!r.ok) throw new Error('HTTP '+r.status);
+     var total=+(r.headers.get('content-length')||0);
+     if(!r.body||!r.body.getReader) return r.arrayBuffer();
+     var reader=r.body.getReader(), chunks=[], got=0;
+     function step(){
+       return reader.read().then(function(res){
+         if(res.done) return null;
+         chunks.push(res.value); got+=res.value.length;
+         if(total) setLoad('Loading the 3D model… '+Math.min(99,Math.round(got/total*100))+'%');
+         else setLoad('Loading the 3D model… '+(got/1048576).toFixed(1)+' MB');
+         return step();
+       });
+     }
+     return step().then(function(){
+       var out=new Uint8Array(got), o=0;
+       chunks.forEach(function(c){ out.set(c,o); o+=c.length; });
+       return out.buffer;
+     });
+   }).then(cb).catch(function(){ loadingModel=false; fail('The 3D model could not load. Check the connection and try again.'); });
+ }
+
+ function openView(){
+   if(ready){ start(); return; }
+   if(loadingModel) return;
+   loadingModel=true;
+   wrap.hidden=false; btn.classList.add('on');
+   showLoad('Loading the 3D model…');
+   var t0=now();
+   loadThree(function(){
+     fetchModel(function(buf){
+       var ok=false;
+       try{ ok=build(buf); }catch(e){ ok=false; }
+       if(!ok){ loadingModel=false; fail('The 3D model could not be read on this device.'); return; }
+       ready=true; loadingModel=false; hideLoad();
+       window.__m3dStats={ms:Math.round(now()-t0),tris:window.__m3dTris||0};
+       start();
+     });
+   });
+ }
+
+ btn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); openView(); });
+ closeBtn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); stop(); });
+ window.addEventListener('resize',function(){ if(open){ resize(); requestDraw(); } });
+ document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&open) stop(); });
+
+ /* ---- orbit / pinch-zoom / pan: one finger or left drag orbits, two fingers or right drag pans ---- */
+ var ptrs=new Map(), mode=null, last=null, pinch0=0, radius0=0;
+ function pos(e){ var r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top,cx:e.clientX,cy:e.clientY}; }
+ canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+ canvas.addEventListener('pointerdown',function(e){
+   canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
+   var p=pos(e); ptrs.set(e.pointerId,{x:p.cx,y:p.cy});
+   if(ptrs.size===1){ mode=(e.button===2||e.button===1)?'pan':'orbit'; last={x:p.cx,y:p.cy}; }
+   else if(ptrs.size===2){
+     mode='pinch'; var a=Array.from(ptrs.values());
+     pinch0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); radius0=radius;
+     last={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+   }
+ });
+ canvas.addEventListener('pointermove',function(e){
+   if(!ptrs.has(e.pointerId)) return;
+   var p=pos(e); ptrs.set(e.pointerId,{x:p.cx,y:p.cy});
+   if(mode==='orbit'&&last){
+     theta-=(p.cx-last.x)*0.006;
+     phi=Math.max(0.18,Math.min(1.45,phi-(p.cy-last.y)*0.005));
+     last={x:p.cx,y:p.cy}; requestDraw();
+   } else if(mode==='pan'&&last){
+     panBy(p.cx-last.x,p.cy-last.y); last={x:p.cx,y:p.cy}; requestDraw();
+   } else if(mode==='pinch'){
+     var a=Array.from(ptrs.values());
+     if(a.length>=2){
+       var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+       if(pinch0>0) radius=clampR(radius0*pinch0/Math.max(1,d));
+       var mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;
+       if(last) panBy(mx-last.x,my-last.y);
+       last={x:mx,y:my}; requestDraw();
+     }
+   }
+ });
+ function endPtr(e){
+   ptrs.delete(e.pointerId);
+   if(ptrs.size===0){ mode=null; last=null; }
+   else if(ptrs.size===1){ mode='orbit'; var a=Array.from(ptrs.values()); last={x:a[0].x,y:a[0].y}; }
+ }
+ canvas.addEventListener('pointerup',endPtr);
+ canvas.addEventListener('pointercancel',endPtr);
+ canvas.addEventListener('wheel',function(e){ e.preventDefault(); radius=clampR(radius*(1+(e.deltaY>0?1:-1)*0.11)); requestDraw(); },{passive:false});
+
+ function panBy(dx,dy){
+   if(!camera) return;
+   var k=radius*0.0016;
+   var right=new three.Vector3().subVectors(camera.position,new three.Vector3(target.x,target.y,target.z)).cross(new three.Vector3(0,1,0)).normalize();
+   var fwd=new three.Vector3(-right.z,0,right.x);
+   target.x-=right.x*dx*k; target.z-=right.z*dx*k;
+   target.x+=fwd.x*dy*k;   target.z+=fwd.z*dy*k;
+ }
+})();
 </script></body></html>
 
