@@ -724,6 +724,11 @@ document.addEventListener('keydown',e=>{
    if(Math.abs(areaOf(a))<Math.abs(areaOf(pts))) a=offsetPolyRaw(pts,-d);
    return a;
  }
+ function insetPoly(pts,d){
+   var a=offsetPolyRaw(pts,d);
+   if(Math.abs(areaOf(a))>Math.abs(areaOf(pts))) a=offsetPolyRaw(pts,-d);
+   return a;
+ }
  function facadeGeoRange(pts,y0,y1){
    var n=pts.length,pos=[],uvs=[],cum=[0],tot=0,i;
    for(i=0;i<n;i++){ var a=pts[i],b=pts[(i+1)%n]; tot+=Math.hypot(b[0]-a[0],b[1]-a[1]); cum.push(tot); }
@@ -804,10 +809,10 @@ document.addEventListener('keydown',e=>{
      var y=GF+k*(up/nUp);
      var band=prism(bandPoly,0.30,0xe6dcc4,y-0.15); grp.add(band);
    }
-   var corn=prism(cornPoly,0.5,0xece2ca,h-0.5); grp.add(corn);
-   var roofSlab=prism(offsetPoly(w,-0.5),0.22,0x6d675a,h-0.02); grp.add(roofSlab);
+   var corn=new three.Mesh(sideGeoRange(cornPoly,h-0.5,h),stoneMat); grp.add(corn);
+   var roofSlab=prism(insetPoly(w,0.55),0.22,0x5f594c,h+0.02); grp.add(roofSlab);
    var par=new three.Mesh(sideGeoRange(parPoly,h,h+0.95),stoneMat); grp.add(par);
-   var parTop=prism(parPoly,0.12,0xece2ca,h+0.95); grp.add(parTop);
+   var parTop=new three.Mesh(sideGeoRange(parPoly,h+0.95,h+1.07),stoneMat); grp.add(parTop);
    var plinth=prism(w,0.9,0xa9a191,-0.9); grp.add(plinth);
    /* entrance on the edge that faces the site centre */
    var cx=0,cz=0; w.forEach(function(p){cx+=p[0];cz+=p[1];}); cx/=w.length; cz/=w.length;
