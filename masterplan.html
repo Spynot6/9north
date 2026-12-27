@@ -661,6 +661,7 @@ document.addEventListener('keydown',e=>{
  var three=null, renderer=null, scene=null, camera=null;
  var open=false, ready=false, threeLoading=false, loadingModel=false;
  var raf=0, target={x:0,y:0,z:0}, radius=230, theta=-0.66, phi=0.95;
+ var MODELBOX=null, userZoomed=false;
  var SPAN=200;
 
  function setNote(t){ if(noteEl) noteEl.textContent=t; }
@@ -669,7 +670,7 @@ document.addEventListener('keydown',e=>{
  function hideLoad(){ if(loadEl) loadEl.hidden=true; }
  function fail(msg){ if(loadEl){ loadEl.hidden=false; setLoad(msg); } }
  function now(){ return (window.performance&&performance.now)?performance.now():Date.now(); }
- function clampR(r){ return Math.max(SPAN*0.3, Math.min(SPAN*3.2, r)); }
+ function clampR(r){ return Math.max(SPAN*0.35, Math.min(SPAN*8, r)); }
 
  function loadThree(cb){
    if(window.THREE){ three=window.THREE; return cb(); }
@@ -763,7 +764,7 @@ document.addEventListener('keydown',e=>{
 
    var hemi=new three.HemisphereLight(0xf3ecdc,0x2a3129,0.55);
    scene.add(hemi);
-   var sun=new three.DirectionalLight(0xfff0d2,1.55);
+   var sun=new three.DirectionalLight(0xfff6e8,1.6);
    sun.position.set(SPAN*0.60,SPAN*0.78,SPAN*0.50);
    sun.castShadow=true;
    sun.shadow.mapSize.set(2048,2048);
@@ -789,9 +790,8 @@ document.addEventListener('keydown',e=>{
    ground.receiveShadow=true;
    scene.add(ground);
 
-   var fit=Math.max(w,dep);
    target={x:0,y:h*0.45,z:0};
-   radius=clampR(fit*1.02+h*1.0);
+   MODELBOX={w:w,d:dep,h:h,R:0.5*Math.sqrt(w*w+dep*dep+h*h)};
    theta=-0.66; phi=0.95;
    camera=new three.PerspectiveCamera(40,1,1,SPAN*14);
 
@@ -814,6 +814,13 @@ document.addEventListener('keydown',e=>{
    renderer.setSize(w,h,false);
    camera.aspect=w/h; camera.updateProjectionMatrix();
  }
+ function frameDistance(){
+   if(!camera||!MODELBOX) return radius;
+   var v=camera.fov*Math.PI/180;
+   var hf=2*Math.atan(Math.tan(v/2)*Math.max(camera.aspect,0.25));
+   var f=Math.min(v,hf);
+   return MODELBOX.R/Math.sin(f/2)*1.06;
+ }
  function place(){
    var sp=Math.sin(phi), cp=Math.cos(phi);
    camera.position.set(target.x+radius*sp*Math.sin(theta),target.y+radius*cp,target.z+radius*sp*Math.cos(theta));
@@ -821,7 +828,7 @@ document.addEventListener('keydown',e=>{
  }
  function draw(){ if(!open||!renderer) return; place(); renderer.render(scene,camera); }
  function requestDraw(){ if(!open||raf) return; raf=requestAnimationFrame(function(){ raf=0; draw(); }); }
- function start(){ open=true; wrap.hidden=false; btn.classList.add('on'); resize(); draw(); }
+ function start(){ open=true; wrap.hidden=false; btn.classList.add('on'); resize(); if(!userZoomed&&camera&&MODELBOX) radius=clampR(frameDistance()); draw(); }
  function stop(){ open=false; wrap.hidden=true; btn.classList.remove('on'); if(raf){cancelAnimationFrame(raf);raf=0;} }
 
  function fetchModel(cb){
@@ -898,7 +905,7 @@ document.addEventListener('keydown',e=>{
      var a=Array.from(ptrs.values());
      if(a.length>=2){
        var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-       if(pinch0>0) radius=clampR(radius0*pinch0/Math.max(1,d));
+       if(pinch0>0){ radius=clampR(radius0*pinch0/Math.max(1,d)); userZoomed=true; }
        var mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;
        if(last) panBy(mx-last.x,my-last.y);
        last={x:mx,y:my}; requestDraw();
@@ -912,7 +919,7 @@ document.addEventListener('keydown',e=>{
  }
  canvas.addEventListener('pointerup',endPtr);
  canvas.addEventListener('pointercancel',endPtr);
- canvas.addEventListener('wheel',function(e){ e.preventDefault(); radius=clampR(radius*(1+(e.deltaY>0?1:-1)*0.11)); requestDraw(); },{passive:false});
+ canvas.addEventListener('wheel',function(e){ e.preventDefault(); userZoomed=true; radius=clampR(radius*(1+(e.deltaY>0?1:-1)*0.11)); requestDraw(); },{passive:false});
 
  function panBy(dx,dy){
    if(!camera) return;
