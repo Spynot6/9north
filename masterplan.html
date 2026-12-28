@@ -165,7 +165,10 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
       if(G.parentNode) G.parentNode.removeChild(G);
       // layout was display:none while the gate was up, so the plan was sized to 0px;
       // re-run the fit now that the scene has a real width
-      requestAnimationFrame(function(){ window.dispatchEvent(new Event('resize')); });
+      requestAnimationFrame(function(){
+        if(typeof setZoom==='function' && typeof fitZoom==='function'){ setZoom(fitZoom()); centerView(); }
+        else { window.dispatchEvent(new Event('resize')); }
+      });
     } else {
       G.className='bad'; i.value=''; try{ i.focus(); }catch(e3){}
     }
