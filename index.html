@@ -131,6 +131,7 @@ tr.tot td{background:var(--red);color:#fff;font-weight:600}
 .planTools button.fit{font-size:11px;font-weight:700}
 .planTools button:hover{background:#fff;border-color:var(--red);color:var(--red)}
 .planNote{font-size:12.5px;color:var(--mut);margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.planNote .flr{font-weight:600;font-size:13.5px;color:#4a3733;unicode-bidi:isolate}
 .planHint{font-size:11.5px;opacity:.72}
 .planWarn{color:#91292a;font-weight:600}
 .planPlace{border:0;background:transparent;padding:0;font:inherit;color:#91292a;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -923,7 +924,7 @@ function renderPlan(){
     else if(selRes.how==='manual') selMsg='<span class="planOk">'+sel+' placed by hand</span>';
     else if(selRes.how==='number') selMsg='<span class="planOk">'+sel+' matched on the drawing as '+selRes.code+'</span>';
   }
-  note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} unit${n===1?'':'s'} available on this floor${meta.extra?' · '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
+  note.innerHTML=`<span><span class="flr" dir="rtl">${meta.floor}</span> — ${NORTH_BLD[b]||b} · ${n} unit${n===1?'':'s'} available on this floor${meta.extra?' · '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
   const pp=$('planPlace');
   if(pp) pp.addEventListener('click',e=>{ e.stopPropagation(); if(window.__manualEditor) window.__manualEditor.start(); });
 }
@@ -1214,7 +1215,7 @@ async function planPageData(u){
             iw:iw, ih:ih, portrait:portrait, floor:meta.floor, bld:NORTH_BLD[u.b]||u.b};
   }catch(e){ return null; }
 }
-const FL_EN={'أرضي':'Ground','أول':'First','ثاني':'Second','ثالث':'Third','رابع':'Fourth','خامس':'Fifth','بدروم':'Basement','سكاي لايت':'Skylight','روف':'Roof'};
+const FL_EN={'أرضي':'Ground','أول':'First','ثاني':'Second','ثالث':'Third','رابع':'Fourth','خامس':'Fifth','بدروم':'Basement','سكاي لايت':'Skylight','روف':'Roof','الدور الأرضي':'Ground','الدور الأول':'First','الدور الثاني':'Second','الدور الثالث':'Third','الدور الرابع':'Fourth','الدور الخامس':'Fifth','البدروم':'Basement'};
 function flOf(f){
   const parts=String(f).split(' / ').map(function(x){ return FL_EN[x.trim()]||x.trim(); }).filter(Boolean);
   const a=parts[0]||'';
