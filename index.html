@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>NAJDAR — Quote generator</title>
+<title>NAJDAR â Quote generator</title>
 <link rel="preload" href="5-readex-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="4-readex-arabic-500.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -123,6 +123,9 @@ tr.tot td{background:var(--red);color:#fff;font-weight:600}
 .pod text{fill:#0F5F55;font-family:'Readex Pro',sans-serif;font-weight:600;font-size:26px;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:6px}
 .pbox:after{content:attr(data-c);position:absolute;top:100%;right:0;margin-top:4px;background:var(--ink);color:#fff;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;z-index:5;font-family:'Readex Pro',sans-serif;transform:scale(var(--psc,1));transform-origin:top right}
 .pbox:hover:after,.pbox.on:after{opacity:1}
+/* A room drawn at an angle has a bounding box that covers its neighbours, so a chip hung off the
+   box corner can sit on the shop next door. When the unit has an outline, the chip goes inside it. */
+.pbox.poly:after{top:var(--cy);left:var(--cx);right:auto;margin-top:0;transform:translate(-50%,-50%) scale(var(--psc,1));transform-origin:center}
 .planTools{position:absolute;top:10px;left:10px;z-index:6;display:flex;gap:6px;flex-direction:column}
 .planTools button{width:36px;height:36px;border:1px solid var(--line);background:#fffffff2;color:var(--ink);border-radius:8px;font:inherit;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #00000012}
 .planTools button.fit{font-size:11px;font-weight:700}
@@ -269,7 +272,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
 
 <header>
   <div class="brand"><img id="logoImg" alt="Najdar Developments"><span>SALES<br>PORTFOLIO</span></div>
-  <div class="sync"><span id="syncTxt">Loading units…</span><button id="refreshBtn" type="button">Refresh</button></div>
+  <div class="sync"><span id="syncTxt">Loading unitsâ¦</span><button id="refreshBtn" type="button">Refresh</button></div>
 </header>
 <div class="staleNote" id="staleNote" role="status" aria-live="polite" hidden><span aria-hidden="true">&#9888;</span><span><b>Prices may be out of date.</b> <span id="staleTxt"></span></span></div>
 <section class="hero" aria-labelledby="page-title">
@@ -296,8 +299,8 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
       <div><label for="unit">Unit code</label><select id="unit"></select></div>
     </div>
     <div class="row2">
-      <div><label for="area">Area (m²)</label><input id="area" type="text" readonly tabindex="-1" placeholder="—"></div>
-      <div><label for="price">Total price (EGP)</label><input id="price" type="text" readonly tabindex="-1" placeholder="—"></div>
+      <div><label for="area">Area (mÂ²)</label><input id="area" type="text" readonly tabindex="-1" placeholder="â"></div>
+      <div><label for="price">Total price (EGP)</label><input id="price" type="text" readonly tabindex="-1" placeholder="â"></div>
     </div>
     <div class="hint">Filled automatically from the sheet and not editable.</div>
   </div>
@@ -305,18 +308,18 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
     <h2>Payment</h2>
     <label for="plan">Payment plan</label>
     <select id="plan">
-      <option value="a">0% down — 6 years</option>
-      <option value="b">5% down — 7 years</option>
-      <option value="c">10% down — 8 years</option>
-      <option value="d">15% down — 9 years</option>
-      <option value="e">10% down + 10% on delivery — 10 years</option>
-      <option value="f">20% down + 10% on delivery — 12 years</option>
+      <option value="a">0% down â 6 years</option>
+      <option value="b">5% down â 7 years</option>
+      <option value="c">10% down â 8 years</option>
+      <option value="d">15% down â 9 years</option>
+      <option value="e">10% down + 10% on delivery â 10 years</option>
+      <option value="f">20% down + 10% on delivery â 12 years</option>
     </select>
     <label for="dpDate">Contract date</label>
     <input id="dpDate" type="date">
     <div class="row2">
       <div><label for="disc">Extra discount (%)</label><input id="disc" type="number" min="0" max="90" step="0.5" inputmode="decimal" placeholder="0"></div>
-      <div><label for="netPrice">Price after discount (EGP)</label><input id="netPrice" type="text" readonly tabindex="-1" placeholder="—"></div>
+      <div><label for="netPrice">Price after discount (EGP)</label><input id="netPrice" type="text" readonly tabindex="-1" placeholder="â"></div>
     </div>
     <div class="hint">If a cash discount is agreed, enter it here and every figure follows it.</div>
     <div class="hint">Delivery 3 years after the contract; maintenance is due 6 months before delivery.</div>
@@ -356,7 +359,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
     <div class="planNote" id="planNote"></div>
   </div>
 </div>
-<footer class="footer-note"><span>Najdar Developments · Quote generator</span><span>NAJDAR DEVELOPMENTS</span></footer>
+<footer class="footer-note"><span>Najdar Developments Â· Quote generator</span><span>NAJDAR DEVELOPMENTS</span></footer>
 <div id="toast" role="status"></div>
 <script>
 /* Load data files with the same version as the page (?v=) so the cache does not serve stale data */
@@ -379,16 +382,16 @@ const CONFIG = {
   SALES_KIT_CLOSING: 'offer-6p.jpg',
   OFFER_COVER: {image:'offer-cover.jpg', url:'https://drive.google.com/file/d/1hnHQfkoY0SK14TH5EraYOz5haycQZF6l/view', label:'Watch the project film', sub:'Tap anywhere to play'},
 };
-/* Official payment plans for 9NORTH (from Ahmed, 19/12/2026) — equal quarterly installments */
+/* Official payment plans for 9NORTH (from Ahmed, 19/12/2026) â equal quarterly installments */
 const PLANS = {
-  a:{name:'0% DP — 6 Years',                    ar:'0% down — 6 years',                      dp:0,   n:24},
-  b:{name:'5% DP — 7 Years',                    ar:'5% down — 7 years',                      dp:.05, n:28},
-  c:{name:'10% DP — 8 Years',                   ar:'10% down — 8 years',                     dp:.10, n:32},
-  d:{name:'15% DP — 9 Years',                   ar:'15% down — 9 years',                     dp:.15, n:36},
-  e:{name:'10% DP + 10% delivery payment — 10 Years',ar:'10% down + 10% on delivery — 10 years', dp:.10, dl:.10, n:40},
-  f:{name:'20% DP + 10% delivery payment — 12 Years',ar:'20% down + 10% on delivery — 12 years', dp:.20, dl:.10, n:48},
+  a:{name:'0% DP â 6 Years',                    ar:'0% down â 6 years',                      dp:0,   n:24},
+  b:{name:'5% DP â 7 Years',                    ar:'5% down â 7 years',                      dp:.05, n:28},
+  c:{name:'10% DP â 8 Years',                   ar:'10% down â 8 years',                     dp:.10, n:32},
+  d:{name:'15% DP â 9 Years',                   ar:'15% down â 9 years',                     dp:.15, n:36},
+  e:{name:'10% DP + 10% delivery payment â 10 Years',ar:'10% down + 10% on delivery â 10 years', dp:.10, dl:.10, n:40},
+  f:{name:'20% DP + 10% delivery payment â 12 Years',ar:'20% down + 10% on delivery â 12 years', dp:.20, dl:.10, n:48},
 };
-const PROJECTS = {north:'9NORTH — Golden Square'};
+const PROJECTS = {north:'9NORTH â Golden Square'};
 /* 9NORTH: Building names exactly as in the Availability */
 const NORTH_BLD={A:'Building A',B:'Building B',C:'Building C',BS:'Skylight'};
 const NORTH_TYP={'commercial':'Shop','retail':'Shop','admin':'Administrative','clink - a':'Medical','clinic':'Medical','hotel apartment':'Hotel'};
@@ -399,7 +402,7 @@ const NORTH_FLOOR={'ground':'Ground','first':'First','second':'Second','third':'
 const northFloor=f=>NORTH_FLOOR[String(f||'').trim().toLowerCase()]||String(f||'').trim();
 const FLOOR_RANK={'Ground':0,'First':1,'Second':2,'Third':3,'Fourth':4,'Roof':5,'Skylight':6};
 const floorRank=f=>FLOOR_RANK[f]!==undefined?FLOOR_RANK[f]:99;
-/* Masterplan numbers ← sheet building (the sheet names buildings A/B/C/BS) */
+/* Masterplan numbers â sheet building (the sheet names buildings A/B/C/BS) */
 const BLD_PARAM={1:'C',2:'C',3:'C',4:'A',5:'A',6:'A',7:'B',8:'B',9:'B',10:'BS'};
 const ISSUED = new Date();
 const EXPIRES = new Date(ISSUED.getTime()+48*60*60*1000);
@@ -411,7 +414,7 @@ const pct = p => (p*100).toFixed(3).replace(/\.?0+$/,'') + '%';
 const dstr = d => String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 function addMonths(d,m){ const x=new Date(d), day=x.getDate(); x.setDate(1); x.setMonth(x.getMonth()+m); const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate(); x.setDate(Math.min(day,last)); return x; }
 function toast(m,ms){ const t=$('toast'); t.textContent=m; t.style.opacity=1; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity=0,ms||3500); }
-const _ol=$('offerLine'); if(_ol) _ol.textContent = 'Proposal no.: '+OFFER_NO+' · Issue date: '+dstr(ISSUED)+' · Valid until: '+EXPIRES.toLocaleString('en-GB',{timeZone:'Africa/Cairo'});
+const _ol=$('offerLine'); if(_ol) _ol.textContent = 'Proposal no.: '+OFFER_NO+' Â· Issue date: '+dstr(ISSUED)+' Â· Valid until: '+EXPIRES.toLocaleString('en-GB',{timeZone:'Africa/Cairo'});
 
 /* ============ Loading units: live from the sheet, with the saved copy as fallback ============ */
 const num = v => { const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; };
@@ -503,8 +506,8 @@ function applyBuildingParam(){
   }else{
     ensureOpt($('view'),lab,lab);
     $('view').value=lab;
-    $('level').innerHTML='<option value="">Loading units…</option>';
-    $('unit').innerHTML='<option value="">Loading units…</option>';
+    $('level').innerHTML='<option value="">Loading unitsâ¦</option>';
+    $('unit').innerHTML='<option value="">Loading unitsâ¦</option>';
   }
 }
 let UNITS=[], _xlsxP=null;
@@ -540,15 +543,15 @@ async function loadUnits(manual){
     let cached=null;
     try{ cached=JSON.parse(localStorage.getItem('nd_units')||'null'); }catch(e){}
     setUnits((cached&&cached.length)?cached:BAKED_UNITS);
-    $('syncTxt').textContent=cached?('Last saved copy: '+syncLabel()):'saved units — 19/12/2026';
+    $('syncTxt').textContent=cached?('Last saved copy: '+syncLabel()):'saved units â 19/12/2026';
   }
-  if(manual) $('syncTxt').textContent='Refreshing…';
+  if(manual) $('syncTxt').textContent='Refreshingâ¦';
   try{
     const live=await fetchLiveUnits();
     if(!live.length) throw new Error('no available units');
     setUnits(live);
     try{ localStorage.setItem('nd_units',JSON.stringify(live)); localStorage.setItem('nd_time',new Date().toISOString()); }catch(e){}
-    $('syncTxt').textContent='Live from the sheet — '+syncLabel();
+    $('syncTxt').textContent='Live from the sheet â '+syncLabel();
     showStale(false);
     if(manual) toast('Units updated from the sheet.');
   }catch(e){
@@ -569,7 +572,7 @@ function keepSelection(fn){
   if(l){ $('level').value=l; fillCodes(); }
   if(c){
     $('unit').value=c;
-    if($('unit').value===c){ showUnit(); if(oldP && $('price').value!==oldP) toast('Unit price '+c+' changed in the sheet — check the proposal.',6000); }
+    if($('unit').value===c){ showUnit(); if(oldP && $('price').value!==oldP) toast('Unit price '+c+' changed in the sheet â check the proposal.',6000); }
     else toast('Unit '+c+' is no longer available (sold or removed).',6000);
   }
 }
@@ -604,23 +607,23 @@ function fillModels(){
   const p=$('project').value;
   const have=uniq(UNITS.filter(u=>!p||u.p===p).map(u=>u.typ));
   const M=MODELS.filter(m=>have.includes(m)).concat(have.filter(t=>!MODELS.includes(t)));
-  $('model').innerHTML=opts(M,'— Choose type —');
+  $('model').innerHTML=opts(M,'â Choose type â');
   fillViews();
 }
 function fillViews(){
   const p=$('project').value, m=$('model').value;
-  $('view').innerHTML=opts(uniq(UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)).map(u=>u.view)).sort(),'— Choose building —');
+  $('view').innerHTML=opts(uniq(UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)).map(u=>u.view)).sort(),'â Choose building â');
   fillLevels(); syncGate();
 }
 function fillLevels(){
   const p=$('project').value, m=$('model').value, v=$('view').value;
   const L=uniq(UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)&&(!v||u.view===v)).map(u=>u.level)).sort((a,b)=>floorRank(a)-floorRank(b));
-  $('level').innerHTML=opts(L,'— Choose floor —'); fillCodes(); syncGate();
+  $('level').innerHTML=opts(L,'â Choose floor â'); fillCodes(); syncGate();
 }
 function fillCodes(){
   const p=$('project').value, m=$('model').value, v=$('view').value, l=$('level').value;
   const L=UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)&&(!v||u.view===v)&&(!l||u.level===l));
-  $('unit').innerHTML='<option value="">'+(L.length?'— Choose unit —':'No available units')+'</option>'+L.map(u=>`<option value="${u.code}">${u.code}</option>`).join('');
+  $('unit').innerHTML='<option value="">'+(L.length?'â Choose unit â':'No available units')+'</option>'+L.map(u=>`<option value="${u.code}">${u.code}</option>`).join('');
   showUnit(); syncGate();
 }
 const cur = () => UNITS.find(u=>u.code===$('unit').value && (!$('project').value||u.p===$('project').value) && (!$('model').value||u.typ===$('model').value) && (!$('view').value||u.view===$('view').value));
@@ -634,15 +637,15 @@ function showUnit(){
   if(!u){ $('unitInfo').innerHTML='<div class="empty">Choose the project and unit.</div>'; renderTable(); renderPlan(); return; }
   let facts=`<div class="fact"><span>Code</span><b>${u.code}</b></div>
     <div class="fact"><span>Project</span><b>${PROJECTS[u.p]||u.p}</b></div>
-    <div class="fact"><span>Building / floor</span><b>${[u.view,u.level].filter(Boolean).join(' / ')||'—'}</b></div>
-    <div class="fact"><span>Use</span><b>${u.typ||'—'}</b></div>`;
-  if(u.land){ facts+=`<div class="fact"><span>Plot area</span><b>${u.land} m²</b></div>
-    <div class="fact"><span>Built-up area</span><b>${u.inA} m²</b></div>
-    <div class="fact"><span>Garden</span><b>${u.outA} m²</b></div>
-    <div class="fact"><span>Open roof</span><b>${u.roof} m²</b></div>`; }
-  else { facts+=`<div class="fact"><span>Indoor area</span><b>${u.inA} m²</b></div>
-    <div class="fact"><span>Outdoor area</span><b>${u.outA} m²</b></div>
-    <div class="fact"><span>Price per m² indoor</span><b>${fmt(u.inM)}</b></div>`; }
+    <div class="fact"><span>Building / floor</span><b>${[u.view,u.level].filter(Boolean).join(' / ')||'â'}</b></div>
+    <div class="fact"><span>Use</span><b>${u.typ||'â'}</b></div>`;
+  if(u.land){ facts+=`<div class="fact"><span>Plot area</span><b>${u.land} mÂ²</b></div>
+    <div class="fact"><span>Built-up area</span><b>${u.inA} mÂ²</b></div>
+    <div class="fact"><span>Garden</span><b>${u.outA} mÂ²</b></div>
+    <div class="fact"><span>Open roof</span><b>${u.roof} mÂ²</b></div>`; }
+  else { facts+=`<div class="fact"><span>Indoor area</span><b>${u.inA} mÂ²</b></div>
+    <div class="fact"><span>Outdoor area</span><b>${u.outA} mÂ²</b></div>
+    <div class="fact"><span>Price per mÂ² indoor</span><b>${fmt(u.inM)}</b></div>`; }
   facts+=`<div class="fact key"><span>Total</span><b>${fmt(u.total)}</b></div>`;
   $('unitInfo').innerHTML=`<div class="facts">${facts}</div>`;
   renderTable();
@@ -708,7 +711,7 @@ function resolvePlan(u){
 }
 /* Which drawing belongs to a building + floor, taken from the page's own floor label,
    so a floor keeps its drawing even when none of its sheet units can be matched yet. */
-const PAGE_FLOOR=[['أرضي','Ground'],['أول','First'],['ثاني','Second'],['ثالث','Third'],['رابع','Fourth'],['روف','Roof'],['بدروم','Skylight'],['سكاي','Skylight']];
+const PAGE_FLOOR=[['Ø£Ø±Ø¶Ù','Ground'],['Ø£ÙÙ','First'],['Ø«Ø§ÙÙ','Second'],['Ø«Ø§ÙØ«','Third'],['Ø±Ø§Ø¨Ø¹','Fourth'],['Ø±ÙÙ','Roof'],['Ø¨Ø¯Ø±ÙÙ','Skylight'],['Ø³ÙØ§Ù','Skylight']];
 function pageFloorLabel(key){
   const f=String((PLAN_PAGES[key]&&PLAN_PAGES[key].floor)||'');
   for(let i=0;i<PAGE_FLOOR.length;i++){ if(f.indexOf(PAGE_FLOOR[i][0])>=0) return PAGE_FLOOR[i][1]; }
@@ -824,6 +827,23 @@ function planZoomCenter(f){
   if(bfit) bfit.addEventListener('click', planFitView);
   window.addEventListener('resize', ()=>{ if(PLAN_ST.key) planFitView(); });
 })();
+/* Where to hang a unit's chip: the point furthest inside its outline. For a room drawn at an
+   angle the bounding box spills over the neighbouring shop, so the box corner is the wrong place. */
+function planPolyAnchor(poly){
+  if(!poly||poly.length<3) return null;
+  const xs=poly.map(p=>p[0]), ys=poly.map(p=>p[1]);
+  const x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs), y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
+  const inside=(x,y)=>{ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1]; if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; };
+  const edgeDist=(x,y)=>{ let m=Infinity; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const ax=poly[j][0],ay=poly[j][1],bx=poly[i][0],by=poly[i][1]; const dx=bx-ax,dy=by-ay; const L=dx*dx+dy*dy||1; let t=((x-ax)*dx+(y-ay)*dy)/L; t=t<0?0:t>1?1:t; const d=Math.hypot(x-(ax+t*dx),y-(ay+t*dy)); if(d<m) m=d; } return m; };
+  const N=24; let best=null, bestD=-1;
+  for(let i=1;i<N;i++) for(let j=1;j<N;j++){
+    const x=x0+(x1-x0)*i/N, y=y0+(y1-y0)*j/N;
+    if(!inside(x,y)) continue;
+    const d=edgeDist(x,y);
+    if(d>bestD){ bestD=d; best=[x,y]; }
+  }
+  return best;
+}
 function renderPlan(){
   const wrap=$('planWrap'), tabs=$('planTabs'), note=$('planNote'), tools=$('planTools');
   if(!wrap||typeof PLAN_UNITS==='undefined') return;
@@ -844,7 +864,7 @@ function renderPlan(){
     :(PLAN_FLOOR&&floors.indexOf(PLAN_FLOOR)>=0?PLAN_FLOOR:floors[0]));
   PLAN_FLOOR=f;
   const key=planViewKey(b,f), meta=key?PLAN_PAGES[key]:null;
-  if(!meta){ wrap.innerHTML='<div class="empty">No drawing for this floor yet — units on this floor cannot be located on a plan.</div>'; note.innerHTML=''; tabs.innerHTML=''; if(tools) tools.style.display='none'; return; }
+  if(!meta){ wrap.innerHTML='<div class="empty">No drawing for this floor yet â units on this floor cannot be located on a plan.</div>'; note.innerHTML=''; tabs.innerHTML=''; if(tools) tools.style.display='none'; return; }
   tabs.innerHTML=floors.map(x=>`<button type="button" class="${x===f?'on':''}" data-l="${x}">${x}</button>`).join('');
   tabs.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
     $('level').value=btn.dataset.l; fillCodes(); PLAN_FLOOR=null; renderPlan();
@@ -856,9 +876,12 @@ function renderPlan(){
     const rs=resolvePlan(u); if(!rs||rs.pu.p!==pageNo) return '';
     const pu=rs.pu;
     const px=(pu.cx-pu.w/2-meta.ox)*sc, py=(pu.cy-pu.h/2-meta.oy)*sc;
-    const st=`left:${Math.max(0,px/meta.w*100).toFixed(3)}%;top:${Math.max(0,py/meta.h*100).toFixed(3)}%;width:${(pu.w*sc/meta.w*100).toFixed(3)}%;height:${(pu.h*sc/meta.h*100).toFixed(3)}%`;
-    const tip=u.code+(rs.how==='number'?' (found on the drawing as '+rs.code+')':'')+' — '+u.typ;
-    return `<div class="pbox${u.code===sel?' on':''}" data-c="${u.code}" style="${st}" title="${tip}"></div>`;
+    let st=`left:${Math.max(0,px/meta.w*100).toFixed(3)}%;top:${Math.max(0,py/meta.h*100).toFixed(3)}%;width:${(pu.w*sc/meta.w*100).toFixed(3)}%;height:${(pu.h*sc/meta.h*100).toFixed(3)}%`;
+    const uPoly=(rs.poly&&rs.poly.length>2)?rs.poly:((typeof PLAN_SHAPES!=='undefined'&&PLAN_SHAPES[rs.code]&&PLAN_SHAPES[rs.code].p===pageNo)?PLAN_SHAPES[rs.code].poly:null);
+    const anc=uPoly?planPolyAnchor(uPoly):null;
+    if(anc) st+=`;--cx:${((anc[0]-pu.cx+pu.w/2)*sc).toFixed(1)}px;--cy:${((anc[1]-pu.cy+pu.h/2)*sc).toFixed(1)}px`;
+    const tip=u.code+(rs.how==='number'?' (found on the drawing as '+rs.code+')':'')+' â '+u.typ;
+    return `<div class="pbox${anc?' poly':''}${u.code===sel?' on':''}" data-c="${u.code}" style="${st}" title="${tip}"></div>`;
   }).join('');
   let od='';
   if(typeof PLAN_OUTDOOR!=='undefined'){
@@ -879,7 +902,7 @@ function renderPlan(){
     const pts=sh.poly.map(([x,y])=>`${((x-meta.ox)*sc).toFixed(1)},${((y-meta.oy)*sc).toFixed(1)}`).join(' ');
     shape=`<svg class="pshape" width="${meta.w}" height="${meta.h}" viewBox="0 0 ${meta.w} ${meta.h}"><polygon points="${pts}"/></svg>`;
   }
-  wrap.innerHTML=`<div class="planStage" id="planStage" style="width:${meta.w}px;height:${meta.h}px"><img src="${meta.img}" alt="Plan ${meta.floor} — ${NORTH_BLD[b]||b}">${od}${shape}${boxes}</div>`;
+  wrap.innerHTML=`<div class="planStage" id="planStage" style="width:${meta.w}px;height:${meta.h}px"><img src="${meta.img}" alt="Plan ${meta.floor} â ${NORTH_BLD[b]||b}">${od}${shape}${boxes}</div>`;
   if(tools) tools.style.display='flex';
   const isNew=PLAN_ST.key!==key;
   if(isNew||!PLAN_ST.w){ PLAN_ST.key=key; PLAN_ST.w=meta.w; PLAN_ST.h=meta.h; planFitView(); }
@@ -893,14 +916,14 @@ function renderPlan(){
     toast('Unit selected '+c);
   }));
   const n=floorUnits.length;
-  const unm=unmapped.length?' · '+unmapped.length+' not on the drawing yet ('+unmapped.slice(0,4).map(u=>u.code).join(', ')+(unmapped.length>4?'…':'')+')':'';
+  const unm=unmapped.length?' Â· '+unmapped.length+' not on the drawing yet ('+unmapped.slice(0,4).map(u=>u.code).join(', ')+(unmapped.length>4?'â¦':'')+')':'';
   let selMsg='';
   if(sel){
-    if(!selRes) selMsg='<button type="button" class="planPlace" id="planPlace">'+sel+' is not on this drawing yet · tap here to place it</button>';
+    if(!selRes) selMsg='<button type="button" class="planPlace" id="planPlace">'+sel+' is not on this drawing yet Â· tap here to place it</button>';
     else if(selRes.how==='manual') selMsg='<span class="planOk">'+sel+' placed by hand</span>';
     else if(selRes.how==='number') selMsg='<span class="planOk">'+sel+' matched on the drawing as '+selRes.code+'</span>';
   }
-  note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} unit${n===1?'':'s'} available on this floor${meta.extra?' · '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
+  note.innerHTML=`<span>${meta.floor} â ${NORTH_BLD[b]||b} Â· ${n} unit${n===1?'':'s'} available on this floor${meta.extra?' Â· '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers Â· Drag to pan</span>`;
   const pp=$('planPlace');
   if(pp) pp.addEventListener('click',e=>{ e.stopPropagation(); if(window.__manualEditor) window.__manualEditor.start(); });
 }
@@ -913,7 +936,7 @@ function scheduleFor(u, planKey, d0, disc){
   const pl=PLANS[planKey], rows=[], dl=pl.dl||0;
   const q=(1-pl.dp-dl)/pl.n;
   if(pl.dp>0) rows.push({kind:'dp',name:'Down payment',en:'Down Payment',date:new Date(d0),amt:P*pl.dp,pct:pl.dp});
-  /* first installment 3 months after the contract — same as the sheet calculator */
+  /* first installment 3 months after the contract â same as the sheet calculator */
   for(let i=1;i<=pl.n;i++)
     rows.push({kind:'in',name:'Installment '+i,en:'Installment '+i,date:addMonths(d0,i*3),amt:P*q,pct:q});
   const deliver=addMonths(d0,CONFIG.DELIVERY_MONTHS);
@@ -930,7 +953,7 @@ function schedule(){
   return scheduleFor(u, $('plan').value, $('dpDate').valueAsDate||new Date(), discPct());
 }
 function renderTable(){
-  const s=schedule(); $('planTag').textContent=s?'· '+s.pl.ar:'';
+  const s=schedule(); $('planTag').textContent=s?'Â· '+s.pl.ar:'';
   if(!s){ $('payArea').innerHTML='<div class="empty">Choose a unit and its payment plan appears here.</div>'; return; }
   const d=discPct();
   let h=`<div class="facts">
@@ -940,9 +963,9 @@ function renderTable(){
     <div class="fact key"><span>Quarterly installment</span><b>${fmt(s.P*s.q)}</b></div>
     ${s.dl?`<div class="fact"><span>Delivery payment (${Math.round(s.dl*100)}%)</span><b>${fmt(s.P*s.dl)}</b></div>`:''}
     <div class="fact"><span>Monthly equivalent</span><b>${fmt(s.monthly)}</b></div>
-    <div class="fact"><span>Maintenance (10%) — ${dstr(s.mDate)}</span><b>${fmt(s.maint)}</b></div>
+    <div class="fact"><span>Maintenance (10%) â ${dstr(s.mDate)}</span><b>${fmt(s.maint)}</b></div>
     <div class="fact key"><span>Total including maintenance</span><b>${fmt(s.grand)}</b></div></div>
-    <div class="hint">Expected delivery: ${dstr(s.deliver)} · Maintenance is outside the price and is paid 6 months before delivery.</div>
+    <div class="hint">Expected delivery: ${dstr(s.deliver)} Â· Maintenance is outside the price and is paid 6 months before delivery.</div>
     <div class="tbl"><table><thead><tr><th>Item</th><th>Date</th><th>Amount (EGP)</th><th>%</th></tr></thead><tbody>`;
   s.rows.forEach(r=>{ h+=`<tr class="${r.kind==='in'?'':r.kind}"><td>${r.name}</td><td>${dstr(r.date)}</td><td>${fmt(r.amt)}</td><td>${pct(r.pct)}</td></tr>`; });
   h+=`<tr class="tot"><td>Total (unit price)</td><td></td><td>${fmt(s.P)}</td><td>100%</td></tr>
@@ -958,14 +981,14 @@ function renderCmp(){
   const box=$('cmpCard');
   if(!CMP.length){ if(box) box.style.display='none'; const _ch=$('chips'); if(_ch) _ch.innerHTML=''; return; }
   box.style.display='block';
-  $('chips').innerHTML=CMP.map(c=>`<span class="chip">${c}<button type="button" data-c="${c}" title="Remove">×</button></span>`).join('');
+  $('chips').innerHTML=CMP.map(c=>`<span class="chip">${c}<button type="button" data-c="${c}" title="Remove">Ã</button></span>`).join('');
   $('chips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ CMP=CMP.filter(x=>x!==b.dataset.c); renderCmp(); }));
   const d0=$('dpDate').valueAsDate||new Date(), disc=discPct();
   const us=CMP.map(findUnit).filter(Boolean);
   const rowsDef=[
     ['Project',u=>PROJECTS[u.p]||u.p],
-    ['View / floor',u=>[u.view,u.level].filter(Boolean).join(' / ')||'—'],
-    ['Area',u=>unitArea(u)+' m²'],
+    ['View / floor',u=>[u.view,u.level].filter(Boolean).join(' / ')||'â'],
+    ['Area',u=>unitArea(u)+' mÂ²'],
     ['Price',u=>fmt(u.total*(1-disc))],
     ['Quarterly installment',u=>{const s=scheduleFor(u,$('plan').value,d0,disc);return fmt(s.P*s.q);}],
     ['Monthly equivalent',u=>{const s=scheduleFor(u,$('plan').value,d0,disc);return fmt(s.monthly);}],
@@ -1009,7 +1032,7 @@ function drawPaymentPage(doc,W,H,s,u){
   /* Header: company, project and payment plan only */
   arText(doc,'Najdar Developments',X0+7,MT+9,{pt:9.5,color:'#FFE5CC'});
   arText(doc,(PROJECTS[u.p]||'9NORTH'),X0+7,MT+19,{pt:15,weight:600,color:'#FFFFFF'});
-  arText(doc,'Payment plan — '+s.pl.ar,X0+7,MT+28,{pt:11,color:'#FFE5CC'});
+  arText(doc,'Payment plan â '+s.pl.ar,X0+7,MT+28,{pt:11,color:'#FFE5CC'});
   let y=MT+HB+2;
   const all=s.rows.map(r=>({ar:r.name,v:[dstr(r.date),fmt(r.amt),pct(r.pct)],kind:r.kind}));
   all.push({ar:'Total (unit price)',v:['',fmt(s.P),'100%'],kind:'tot'});
@@ -1031,19 +1054,19 @@ function drawPaymentPage(doc,W,H,s,u){
   };
   line('Item',['Date','Amount (EGP)','Share'],RED,'#FFFFFF',true);
   all.forEach((r,i)=>line(r.ar,r.v, r.kind==='mt'?'#FFE5CC':r.kind==='dp'?'#F6EBDD':r.kind==='tot'?RED:(i%2?'#FBF7F1':'#FFFFFF'), r.kind==='mt'?'#6E1B1D':r.kind==='tot'?'#FFFFFF':INK, r.kind!=='in'));
-  arText(doc,'This proposal is valid for 48 hours from the issue date · Najdar Developments',W/2,H-6,{pt:8,color:MUT,align:'center'});
+  arText(doc,'This proposal is valid for 48 hours from the issue date Â· Najdar Developments',W/2,H-6,{pt:8,color:MUT,align:'center'});
 }
 function drawComparePage(doc,W,H,us){
   const RED='#91292A',INK='#2B1B1B',MUT='#7A6B62',LINE='#E3D6C6';
   doc.setFillColor('#F3ECE3'); doc.rect(0,0,W,H,'F');
   const TW=210, X0=(W-TW)/2, MT=14;
   doc.setFillColor(RED); doc.rect(X0+TW-37,MT-4,37,13,'F'); doc.addImage(LOGO,'PNG',X0+TW-34,MT-2,30,30*134/522);
-  arText(doc,'Unit comparison — '+PLANS[$('plan').value].ar,X0,MT+8,{pt:13,weight:600,color:RED});
+  arText(doc,'Unit comparison â '+PLANS[$('plan').value].ar,X0,MT+8,{pt:13,weight:600,color:RED});
   const d0=$('dpDate').valueAsDate||new Date(), disc=discPct();
   const rows=[
     ['Project',u=>PROJECTS[u.p]||u.p,1],
-    ['View / floor',u=>[u.view,u.level].filter(Boolean).join(' / ')||'—',1],
-    ['Area (m²)',u=>String(unitArea(u)),0],
+    ['View / floor',u=>[u.view,u.level].filter(Boolean).join(' / ')||'â',1],
+    ['Area (mÂ²)',u=>String(unitArea(u)),0],
     ['Price (EGP)',u=>fmt(u.total*(1-disc)),0],
     ['Quarterly installment',u=>fmt(scheduleFor(u,$('plan').value,d0,disc).P*scheduleFor(u,$('plan').value,d0,disc).q),0],
     ['Monthly equivalent',u=>fmt(scheduleFor(u,$('plan').value,d0,disc).monthly),0],
@@ -1064,7 +1087,7 @@ function drawComparePage(doc,W,H,us){
     });
     y+=rh;
   });
-  arText(doc,'Proposal no.: '+OFFER_NO+' · Valid 48 hours · Najdar Developments',W/2,H-6,{pt:8,color:MUT,align:'center'});
+  arText(doc,'Proposal no.: '+OFFER_NO+' Â· Valid 48 hours Â· Najdar Developments',W/2,H-6,{pt:8,color:MUT,align:'center'});
 }
 let _jspdfP=null;
 function ensureJsPDF(){
@@ -1191,7 +1214,7 @@ async function planPageData(u){
             iw:iw, ih:ih, portrait:portrait, floor:meta.floor, bld:NORTH_BLD[u.b]||u.b};
   }catch(e){ return null; }
 }
-const FL_EN={'أرضي':'Ground','أول':'First','ثاني':'Second','ثالث':'Third','رابع':'Fourth','خامس':'Fifth','بدروم':'Basement','سكاي لايت':'Skylight','روف':'Roof'};
+const FL_EN={'Ø£Ø±Ø¶Ù':'Ground','Ø£ÙÙ':'First','Ø«Ø§ÙÙ':'Second','Ø«Ø§ÙØ«':'Third','Ø±Ø§Ø¨Ø¹':'Fourth','Ø®Ø§ÙØ³':'Fifth','Ø¨Ø¯Ø±ÙÙ':'Basement','Ø³ÙØ§Ù ÙØ§ÙØª':'Skylight','Ø±ÙÙ':'Roof'};
 function flOf(f){
   const parts=String(f).split(' / ').map(function(x){ return FL_EN[x.trim()]||x.trim(); }).filter(Boolean);
   const a=parts[0]||'';
@@ -1209,7 +1232,7 @@ function drawPlanPage(doc,W,H,u,d){
   doc.setTextColor('#FFFFFF'); doc.setFont('helvetica','bold'); doc.setFontSize(13);
   doc.text(String(PROJECTS[u.p]||'9NORTH'),X0+6,MT+17);
   doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor('#FFE5CC');
-  doc.text('Unit location — '+d.bld+' · '+flOf(d.floor),X0+6,MT+25);
+  doc.text('Unit location â '+d.bld+' Â· '+flOf(d.floor),X0+6,MT+25);
   const iw=d.iw, ih=d.ih;
   const ix=(W-iw)/2;
   const top0=MT+HB+10, bot0=H-12, blockH=ih+18;
@@ -1219,7 +1242,7 @@ function drawPlanPage(doc,W,H,u,d){
   doc.addImage(d.img,'JPEG',ix,iy,iw,ih);
   doc.addImage(d.ov,'PNG',ix,iy,iw,ih);
   doc.setTextColor(INK); doc.setFont('helvetica','bold'); doc.setFontSize(11);
-  doc.text('Unit '+u.code+' — '+d.bld+' · '+flOf(d.floor),ix,iy+ih+8);
+  doc.text('Unit '+u.code+' â '+d.bld+' Â· '+flOf(d.floor),ix,iy+ih+8);
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(MUT);
   doc.text('Red marks the unit; teal marks the outdoor areas on this floor. Plan not to scale.',ix,iy+ih+14);
 }
@@ -1290,7 +1313,7 @@ async function generateDoc(){
 let _url=null;
 $('exportBtn').addEventListener('click',async(ev)=>{
   if(!schedule()){ toast('Choose a unit first.'); return; }
-  const b=$('exportBtn'); b.disabled=true; b.textContent='Preparing the file…';
+  const b=$('exportBtn'); b.disabled=true; b.textContent='Preparing the fileâ¦';
   try{
     const {blob,nm}=await generateDoc();
     if(_url) URL.revokeObjectURL(_url); _url=URL.createObjectURL(blob);
@@ -1304,7 +1327,7 @@ $('exportBtn').addEventListener('click',async(ev)=>{
       document.body.appendChild(d); d.click(); d.remove();
       toast('File saved to your downloads folder: '+nm);
     }
-    b.textContent='✓ File ready';
+    b.textContent='â File ready';
   }catch(e){ toast('Something went wrong while exporting: '+e.message); b.textContent='Export proposal PDF'; }
   finally{ b.disabled=false; setTimeout(()=>b.textContent='Export proposal PDF',2500); }
 });
@@ -1437,10 +1460,10 @@ loadUnits(false);
     if(EDIT.mode==='outline'){
       if(!EDIT.draft||!EDIT.draft.poly) EDIT.draft={p:pg,poly:[]};
       EDIT.draft.poly.push([x,y]);
-      msg('Outline: '+EDIT.draft.poly.length+' point'+(EDIT.draft.poly.length===1?'':'s')+' · tap Save when it is closed');
+      msg('Outline: '+EDIT.draft.poly.length+' point'+(EDIT.draft.poly.length===1?'':'s')+' Â· tap Save when it is closed');
     } else {
       EDIT.draft={p:pg,cx:x,cy:y,w:45.88,h:16.43};
-      msg('Position set · tap Save');
+      msg('Position set Â· tap Save');
     }
     draftRender();
   }
@@ -1469,7 +1492,7 @@ loadUnits(false);
     var local=manualGet(code), baked=(typeof bakedManual==='function')?bakedManual(code):null;
     if(!local&&!baked){ msg('This unit is on automatic already'); return; }
     manualSet(code, (!local&&baked)?{removed:true}:null);
-    toast('Removed '+code+' · back to automatic');
+    toast('Removed '+code+' Â· back to automatic');
     stop(); renderPlan();
   }
 
