@@ -331,7 +331,7 @@ document.getElementById('reset').onclick=()=>{setZoom(1);viewport.scrollTo(0,0)}
 /* Inventory: hover button + paper overlay (concept only, no live unit data yet) */
 const invHover=document.getElementById('invHover'),invCloseup=document.getElementById('invCloseup'),paperVeil=document.getElementById('paperVeil'),paperTitle=document.getElementById('paperTitle'),paperSub=document.getElementById('paperSub'),paperClose=document.getElementById('paperClose');
 let invHoverZone=null,invHideTimer=null;let swTimer=null,swPending=null;
-function invAvailable(n){return Number.isInteger(n)&&n>=1&&n<=9}
+function invAvailable(n){return Number.isInteger(n)&&n>=1&&n<=10}
 /* Masterplan numbers -> sheet building (A = offices & clinics, B = retail, C = hotel, BS = skylight) */
 const SHEET_BLD={1:'C',2:'C',3:'C',4:'A',5:'A',6:'A',7:'B',8:'B',9:'B',10:'BS'};
 function positionInvHover(n){const p=MARKER_POS[n];if(!p)return;const cr=canvas.getBoundingClientRect(),sr=scene.getBoundingClientRect();const x=cr.left+cr.width*p[0]/100-sr.left,y=cr.top+cr.height*p[1]/100-sr.top;invHover.style.left=Math.min(Math.max(x,60),sr.width-60)+'px';invHover.style.top=Math.min(Math.max(y-17,8),sr.height-52)+'px'}
