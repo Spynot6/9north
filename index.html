@@ -659,6 +659,11 @@ function planIndex(){
 const MANUAL_KEY='northManualPlans';
 function manualAll(){ try{ return JSON.parse(localStorage.getItem(MANUAL_KEY)||'{}')||{}; }catch(e){ return {}; } }
 function manualGet(code){ const m=manualAll(); return m[String(code||'').toUpperCase()]||null; }
+/* placements that were baked into the site's data from an export, so they work on every device */
+function bakedManual(code){
+  if(typeof PLAN_MANUAL==='undefined') return null;
+  return PLAN_MANUAL[String(code||'').toUpperCase()]||null;
+}
 function manualSet(code,val){
   const m=manualAll(), k=String(code||'').toUpperCase();
   if(val) m[k]=val; else delete m[k];
@@ -669,7 +674,11 @@ function manualSet(code,val){
 function resolvePlan(u){
   if(!u||!u.code||typeof PLAN_UNITS==='undefined') return null;
   const man=manualGet(u.code);
-  if(man) return {code:u.code,pu:{p:man.p,cx:man.cx,cy:man.cy,w:man.w,h:man.h},poly:man.poly||null,how:'manual'};
+  if(man&&!man.removed) return {code:u.code,pu:{p:man.p,cx:man.cx,cy:man.cy,w:man.w,h:man.h},poly:man.poly||null,how:'manual'};
+  if(!man){
+    const baked=bakedManual(u.code);
+    if(baked) return {code:u.code,pu:{p:baked.p,cx:baked.cx,cy:baked.cy,w:baked.w,h:baked.h},poly:baked.poly||null,how:'manual'};
+  }
   if(PLAN_UNITS[u.code]) return {code:u.code,pu:PLAN_UNITS[u.code],how:'code'};
   const p=planCodeParts(u.code); if(!p) return null;
   const hit=planIndex()[p.b+':'+p.n];
@@ -1433,8 +1442,9 @@ loadUnits(false);
   function removeDraft(){
     var code=unitCode();
     if(!code) return;
-    if(!manualGet(code)){ msg('This unit is on automatic already'); return; }
-    manualSet(code,null);
+    var local=manualGet(code), baked=(typeof bakedManual==='function')?bakedManual(code):null;
+    if(!local&&!baked){ msg('This unit is on automatic already'); return; }
+    manualSet(code, (!local&&baked)?{removed:true}:null);
     toast('Removed '+code+' · back to automatic');
     stop(); renderPlan();
   }
