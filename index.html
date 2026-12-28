@@ -130,6 +130,8 @@ tr.tot td{background:var(--red);color:#fff;font-weight:600}
 .planNote{font-size:12.5px;color:var(--mut);margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .planHint{font-size:11.5px;opacity:.72}
 .planWarn{color:#91292a;font-weight:600}
+.planPlace{border:0;background:transparent;padding:0;font:inherit;color:#91292a;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.planPlace:hover{color:#6d1d1e}
 #project:disabled{opacity:1;color:var(--ink);background:#fff;cursor:default;appearance:none;-webkit-appearance:none;background-image:none;padding-right:14px;font-weight:600}
 .formcol select:disabled{opacity:.55;cursor:not-allowed}.planOk{color:#2f6b3a;font-weight:600}
 #planEdit.on{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
@@ -834,7 +836,12 @@ function renderPlan(){
     return;
   }
   const lvl=$('level').value;
-  let f=floors.indexOf(lvl)>=0?lvl:(PLAN_FLOOR&&floors.indexOf(PLAN_FLOOR)>=0?PLAN_FLOOR:floors[0]);
+  /* The plan follows the unit that is chosen when no floor has been picked yet (arriving from a
+     building's Inventory leaves the floor open), so a chosen unit always shows on its own floor. */
+  const selNow=$('unit').value, selUnit=selNow?findUnit(selNow):null;
+  let f=floors.indexOf(lvl)>=0?lvl
+    :(selUnit&&floors.indexOf(selUnit.level)>=0?selUnit.level
+    :(PLAN_FLOOR&&floors.indexOf(PLAN_FLOOR)>=0?PLAN_FLOOR:floors[0]));
   PLAN_FLOOR=f;
   const key=planViewKey(b,f), meta=key?PLAN_PAGES[key]:null;
   if(!meta){ wrap.innerHTML='<div class="empty">No drawing for this floor yet — units on this floor cannot be located on a plan.</div>'; note.innerHTML=''; tabs.innerHTML=''; if(tools) tools.style.display='none'; return; }
@@ -889,11 +896,13 @@ function renderPlan(){
   const unm=unmapped.length?' · '+unmapped.length+' not on the drawing yet ('+unmapped.slice(0,4).map(u=>u.code).join(', ')+(unmapped.length>4?'…':'')+')':'';
   let selMsg='';
   if(sel){
-    if(!selRes) selMsg='<span class="planWarn">'+sel+' is not on this drawing yet</span>';
+    if(!selRes) selMsg='<button type="button" class="planPlace" id="planPlace">'+sel+' is not on this drawing yet · tap here to place it</button>';
     else if(selRes.how==='manual') selMsg='<span class="planOk">'+sel+' placed by hand</span>';
     else if(selRes.how==='number') selMsg='<span class="planOk">'+sel+' matched on the drawing as '+selRes.code+'</span>';
   }
   note.innerHTML=`<span>${meta.floor} — ${NORTH_BLD[b]||b} · ${n} unit${n===1?'':'s'} available on this floor${meta.extra?' · '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
+  const pp=$('planPlace');
+  if(pp) pp.addEventListener('click',e=>{ e.stopPropagation(); if(window.__manualEditor) window.__manualEditor.start(); });
 }
 
 /* ============ Reverse search ============ */
