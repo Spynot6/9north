@@ -129,7 +129,9 @@ tr.tot td{background:var(--red);color:#fff;font-weight:600}
 .planTools button:hover{background:#fff;border-color:var(--red);color:var(--red)}
 .planNote{font-size:12.5px;color:var(--mut);margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .planHint{font-size:11.5px;opacity:.72}
-.planWarn{color:#91292a;font-weight:600}.planOk{color:#2f6b3a;font-weight:600}
+.planWarn{color:#91292a;font-weight:600}
+#project:disabled{opacity:1;color:var(--ink);background:#fff;cursor:default;appearance:none;-webkit-appearance:none;background-image:none;padding-right:14px;font-weight:600}
+.formcol select:disabled{opacity:.55;cursor:not-allowed}.planOk{color:#2f6b3a;font-weight:600}
 #planEdit.on{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
 .planWrap.editing{cursor:crosshair}
 #planEditBar{position:absolute;left:10px;bottom:10px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fffffff7;border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 6px 22px rgba(0,0,0,.14);max-width:calc(100% - 20px)}
@@ -493,7 +495,8 @@ function applyBuildingParam(){
   if(known){
     fillModels();
     ensureOpt($('view'),lab,lab);
-    $('view').value=lab; fillLevels();
+    _typeBypass=true;
+    $('view').value=lab; fillLevels(); syncGate();
     _bDone=true;
   }else{
     ensureOpt($('view'),lab,lab);
@@ -574,12 +577,24 @@ if(CONFIG.AUTO_REFRESH_SEC>0){
 }
 
 /* ============ lists ============ */
+/* The four choices are a chain: nothing after Type can be picked before the one above it. */
+let _typeBypass=false;
+function syncGate(){
+  const t=$('model').value, b=$('view').value, f=$('level').value;
+  const typeOk=!!t||_typeBypass;
+  $('view').disabled=!typeOk;
+  $('level').disabled=!(typeOk&&b);
+  $('unit').disabled=!(typeOk&&b&&f);
+}
 const uniq = a => [...new Set(a)].filter(x=>x!==''&&x!=null);
 function opts(list,ph){ return '<option value="">'+ph+'</option>'+list.map(v=>`<option>${v}</option>`).join(''); }
 function fillProjects(){
   const ps=uniq(UNITS.map(u=>u.p));
-  $('project').innerHTML='<option value="">— Choose project —</option>'+ps.map(p=>`<option value="${p}">${PROJECTS[p]||p}</option>`).join('');
-  if(ps.length===1) $('project').value=ps[0];
+  const only=ps.length===1?ps[0]:(ps.includes('north')?'north':ps[0]||'');
+  /* one project: the name is fixed and not a choice */
+  $('project').innerHTML=ps.map(p=>`<option value="${p}">${PROJECTS[p]||p}</option>`).join('');
+  if(only) $('project').value=only;
+  $('project').disabled=true;
   fillModels();
 }
 /* Type = column Type in the sheet, worded for the site: Commercial/Retail -> Shop, Clinic -> Medical, Hotel Apartment -> Hotel, Admin -> Administrative */
@@ -587,24 +602,24 @@ function fillModels(){
   const p=$('project').value;
   const have=uniq(UNITS.filter(u=>!p||u.p===p).map(u=>u.typ));
   const M=MODELS.filter(m=>have.includes(m)).concat(have.filter(t=>!MODELS.includes(t)));
-  $('model').innerHTML=opts(M,'— All types —');
+  $('model').innerHTML=opts(M,'— Choose type —');
   fillViews();
 }
 function fillViews(){
   const p=$('project').value, m=$('model').value;
   $('view').innerHTML=opts(uniq(UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)).map(u=>u.view)).sort(),'— Choose building —');
-  fillLevels();
+  fillLevels(); syncGate();
 }
 function fillLevels(){
   const p=$('project').value, m=$('model').value, v=$('view').value;
   const L=uniq(UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)&&(!v||u.view===v)).map(u=>u.level)).sort((a,b)=>floorRank(a)-floorRank(b));
-  $('level').innerHTML=opts(L,'— All floors —'); fillCodes();
+  $('level').innerHTML=opts(L,'— Choose floor —'); fillCodes(); syncGate();
 }
 function fillCodes(){
   const p=$('project').value, m=$('model').value, v=$('view').value, l=$('level').value;
   const L=UNITS.filter(u=>(!p||u.p===p)&&(!m||u.typ===m)&&(!v||u.view===v)&&(!l||u.level===l));
   $('unit').innerHTML='<option value="">'+(L.length?'— Choose unit —':'No available units')+'</option>'+L.map(u=>`<option value="${u.code}">${u.code}</option>`).join('');
-  showUnit();
+  showUnit(); syncGate();
 }
 const cur = () => UNITS.find(u=>u.code===$('unit').value && (!$('project').value||u.p===$('project').value) && (!$('model').value||u.typ===$('model').value) && (!$('view').value||u.view===$('view').value));
 const unitArea = u => +(u.land ? u.inA : u.inA+u.outA).toFixed(2);
@@ -1287,7 +1302,7 @@ $('exportBtn').addEventListener('click',async(ev)=>{
 
 /* ============ Event wiring ============ */
 $('project').addEventListener('change',fillModels);
-$('model').addEventListener('change',fillViews);
+$('model').addEventListener('change',()=>{ _typeBypass=false; fillViews(); syncGate(); });
 $('view').addEventListener('change',()=>{ bldChipHide(); fillLevels(); });
 
 $('project').addEventListener('change',()=>{ if($('project').value!=='north') bldChipHide(); });
