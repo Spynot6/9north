@@ -685,6 +685,36 @@ function bakedManual(code){
   if(typeof PLAN_MANUAL==='undefined') return null;
   return PLAN_MANUAL[String(code||'').toUpperCase()]||null;
 }
+/* ---- frozen hand-drawn outlines ---- */
+function lockedShape(code){
+  if(typeof PLAN_LOCKED==='undefined') return null;
+  const r=PLAN_LOCKED[String(code||'').toUpperCase()];
+  return (r&&r.poly&&r.poly.length>2)?r:null;
+}
+function planUnlocked(code){
+  if(typeof PLAN_UNLOCK==='undefined'||!PLAN_UNLOCK||!PLAN_UNLOCK.length) return false;
+  return PLAN_UNLOCK.indexOf(String(code||'').toUpperCase())>=0;
+}
+function polyBox(poly){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const q of poly){ if(q[0]<x0)x0=q[0]; if(q[0]>x1)x1=q[0]; if(q[1]<y0)y0=q[1]; if(q[1]>y1)y1=q[1]; }
+  return {cx:(x0+x1)/2,cy:(y0+y1)/2,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)};
+}
+/* One place decides which outline a unit has. A frozen hand-drawn outline comes first and ends
+   the search: the automatic number match, a device-local edit and a re-derived shape never
+   replace it. */
+function planPolyOf(code,pageNo){
+  const k=String(code||'').toUpperCase();
+  const L=lockedShape(k);
+  if(L) return {p:L.p,poly:L.poly,locked:true};
+  const man=manualGet(k);
+  if(man&&!man.removed&&man.poly&&man.poly.length>2) return {p:man.p,poly:man.poly,locked:false};
+  const bk=bakedManual(k);
+  if(bk&&!bk.removed&&bk.poly&&bk.poly.length>2) return {p:bk.p,poly:bk.poly,locked:false};
+  const s=(typeof PLAN_SHAPES!=='undefined')?PLAN_SHAPES[k]:null;
+  if(s&&s.poly&&s.poly.length>2) return {p:s.p,poly:s.poly,locked:false};
+  return null;
+}
 function manualSet(code,val){
   const m=manualAll(), k=String(code||'').toUpperCase();
   if(val) m[k]=val; else delete m[k];
@@ -693,7 +723,10 @@ function manualSet(code,val){
 }
 /* returns {code, pu, how} for a sheet unit, or null when the drawing has no such unit */
 function resolvePlan(u){
-  if(!u||!u.code||typeof PLAN_UNITS==='undefined') return null;
+  if(!u||!u.code) return null;
+  const LK=lockedShape(u.code);
+  if(LK) return {code:u.code,pu:Object.assign({p:LK.p},polyBox(LK.poly)),poly:LK.poly,how:'locked'};
+  if(typeof PLAN_UNITS==='undefined') return null;
   const man=manualGet(u.code);
   if(man&&!man.removed) return {code:u.code,pu:{p:man.p,cx:man.cx,cy:man.cy,w:man.w,h:man.h},poly:man.poly||null,how:'manual'};
   if(!man){
@@ -878,7 +911,8 @@ function renderPlan(){
     const pu=rs.pu;
     const px=(pu.cx-pu.w/2-meta.ox)*sc, py=(pu.cy-pu.h/2-meta.oy)*sc;
     let st=`left:${Math.max(0,px/meta.w*100).toFixed(3)}%;top:${Math.max(0,py/meta.h*100).toFixed(3)}%;width:${(pu.w*sc/meta.w*100).toFixed(3)}%;height:${(pu.h*sc/meta.h*100).toFixed(3)}%`;
-    const uPoly=(rs.poly&&rs.poly.length>2)?rs.poly:((typeof PLAN_SHAPES!=='undefined'&&PLAN_SHAPES[rs.code]&&PLAN_SHAPES[rs.code].p===pageNo)?PLAN_SHAPES[rs.code].poly:null);
+    const _pz=planPolyOf(rs.code,pageNo);
+    const uPoly=(_pz&&_pz.p===pageNo)?_pz.poly:null;
     const anc=uPoly?planPolyAnchor(uPoly):null;
     if(anc) st+=`;--cx:${((anc[0]-pu.cx+pu.w/2)*sc).toFixed(1)}px;--cy:${((anc[1]-pu.cy+pu.h/2)*sc).toFixed(1)}px`;
     const tip=u.code+(rs.how==='number'?' (found on the drawing as '+rs.code+')':'')+' — '+u.typ;
@@ -898,7 +932,7 @@ function renderPlan(){
   }
   let shape='';
   const selU=sel?findUnit(sel):null, selRes=selU?resolvePlan(selU):null;
-  const sh=selRes?((selRes.poly&&selRes.poly.length>2)?{p:selRes.pu.p,poly:selRes.poly}:((typeof PLAN_SHAPES!=='undefined')?PLAN_SHAPES[selRes.code]:null)):null;
+  const sh=selRes?planPolyOf(selRes.code,pageNo):null;
   if(sh&&sh.p===pageNo){
     const pts=sh.poly.map(([x,y])=>`${((x-meta.ox)*sc).toFixed(1)},${((y-meta.oy)*sc).toFixed(1)}`).join(' ');
     shape=`<svg class="pshape" width="${meta.w}" height="${meta.h}" viewBox="0 0 ${meta.w} ${meta.h}"><polygon points="${pts}"/></svg>`;
@@ -921,6 +955,7 @@ function renderPlan(){
   let selMsg='';
   if(sel){
     if(!selRes) selMsg='<button type="button" class="planPlace" id="planPlace">'+sel+' is not on this drawing yet · tap here to place it</button>';
+    else if(selRes.how==='locked') selMsg='<span class="planOk">'+sel+' hand-drawn outline · locked</span>';
     else if(selRes.how==='manual') selMsg='<span class="planOk">'+sel+' placed by hand</span>';
     else if(selRes.how==='number') selMsg='<span class="planOk">'+sel+' matched on the drawing as '+selRes.code+'</span>';
   }
@@ -1110,7 +1145,7 @@ async function planPageData(u){
     const pu=rs?rs.pu:((typeof PLAN_UNITS!=='undefined')?PLAN_UNITS[u.code]:null); if(!pu) return null;
     const key=pu.p+'-'+u.b, meta=PLAN_PAGES[key]; if(!meta) return null;
     const sc=meta.scale, ox=meta.ox, oy=meta.oy;
-    const sh=(typeof PLAN_SHAPES!=='undefined')?PLAN_SHAPES[(rs&&rs.code)||u.code]:null;
+    const sh=planPolyOf((rs&&rs.code)||u.code,pu.p);
     let poly=null, fb=null;
     if(sh&&sh.p===pu.p) poly=sh.poly.map(function(q){ return [(q[0]-ox)*sc,(q[1]-oy)*sc]; });
     else {
@@ -1472,6 +1507,7 @@ loadUnits(false);
   function saveDraft(){
     var code=unitCode(), d=EDIT.draft;
     if(!code){ msg('Choose a unit first'); return; }
+    if(lockedShape(code)&&!planUnlocked(code)){ msg(code+' has a hand-drawn outline and is locked \u2014 ask to unlock it before changing it'); return; }
     if(!d){ msg('Tap the drawing first'); return; }
     var rec=null;
     if(d.poly&&d.poly.length>=3){
@@ -1490,6 +1526,7 @@ loadUnits(false);
   function removeDraft(){
     var code=unitCode();
     if(!code) return;
+    if(lockedShape(code)&&!planUnlocked(code)){ msg(code+' is locked \u2014 ask to unlock it before removing it'); return; }
     var local=manualGet(code), baked=(typeof bakedManual==='function')?bakedManual(code):null;
     if(!local&&!baked){ msg('This unit is on automatic already'); return; }
     manualSet(code, (!local&&baked)?{removed:true}:null);
@@ -1498,8 +1535,13 @@ loadUnits(false);
   }
 
   function exportAll(){
-    var m=manualAll(), n=Object.keys(m).length;
-    var payload={project:'9NORTH',kind:'manual-placements',version:1,exported:new Date().toISOString(),placements:m};
+    /* a complete snapshot: baked and locked outlines too, so an export never loses one */
+    var m={};
+    if(typeof PLAN_LOCKED!=='undefined'){ for(var k1 in PLAN_LOCKED){ var L=PLAN_LOCKED[k1]; if(L&&L.poly&&L.poly.length>2) m[k1]={p:L.p,cx:L.cx,cy:L.cy,w:L.w,h:L.h,poly:L.poly,ts:L.ts,locked:true}; } }
+    if(typeof PLAN_MANUAL!=='undefined'){ for(var k2 in PLAN_MANUAL){ if(!m[k2]) m[k2]=PLAN_MANUAL[k2]; } }
+    var loc=manualAll(); for(var k3 in loc){ m[k3]=loc[k3]; }
+    var n=Object.keys(m).length;
+    var payload={project:'9NORTH',kind:'manual-placements',version:2,exported:new Date().toISOString(),placements:m};
     var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download='9north-manual-placements.json';
