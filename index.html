@@ -373,7 +373,7 @@ const CONFIG = {
   SHEET_XLSX_URL: 'https://docs.google.com/spreadsheets/d/1TwkrlzhBJxrb2pWu7aJwgHmeRhkw_DaBflXYms7v3NE/export?format=xlsx',
   NORTH_CSV_URL: 'https://docs.google.com/spreadsheets/d/1TwkrlzhBJxrb2pWu7aJwgHmeRhkw_DaBflXYms7v3NE/gviz/tq?tqx=out:csv&sheet=Availability',
   AVAILABLE_WORDS: ['available','Available'],
-  AUTO_REFRESH_SEC: 30,
+  AUTO_REFRESH_SEC: 300,
   MAINT_PCT: 0.10,
   MAINT_MONTHS_BEFORE: 6,
   DELIVERY_MONTHS: 36,
@@ -548,20 +548,24 @@ async function loadUnits(manual){
   try{
     const live=await fetchLiveUnits();
     if(!live.length) throw new Error('no available units');
-    setUnits(live);
-    try{ localStorage.setItem('nd_units',JSON.stringify(live)); localStorage.setItem('nd_time',new Date().toISOString()); }catch(e){}
+    const sig=JSON.stringify(live);
+    const same=(sig===lastSig)&&UNITS.length>0;
+    lastSig=sig; failStreak=0;
+    if(!same) setUnits(live);
+    try{ localStorage.setItem('nd_units',sig); localStorage.setItem('nd_time',new Date().toISOString()); }catch(e){}
     $('syncTxt').textContent='Live from the sheet — '+syncLabel();
     showStale(false);
-    if(manual) toast('Units updated from the sheet.');
+    if(manual) toast(same?'Already up to date with the sheet.':'Units updated from the sheet.');
   }catch(e){
+    failStreak++;
     $('syncTxt').textContent='Could not refresh';
-    showStale(true);
+    if(manual||failStreak>=2) showStale(true);
     if(manual) toast('Could not reach the live sheet. Showing the last saved copy.');
   }
   applyBuildingParam();
   lastLoad=Date.now();
 }
-let lastLoad=0;
+let lastLoad=0, lastSig=null, failStreak=0;
 function keepSelection(fn){
   const pr=$('project').value, mo=$('model').value, v=$('view').value, l=$('level').value, c=$('unit').value, oldP=$('price').value;
   fn();
