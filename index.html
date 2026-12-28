@@ -994,21 +994,21 @@ function arText(doc,str,x,baseY,o){
 function drawPaymentPage(doc,W,H,s,u){
   const INK='#2B1B1B',RED='#91292A',MUT='#7A6B62',LINE='#E3D6C6';
   doc.setFillColor('#F3ECE3'); doc.rect(0,0,W,H,'F');
-  const TW=210, X0=(W-TW)/2, MT=12, HB=30;
+  const TW=300, X0=(W-TW)/2, MT=12, HB=34;
   doc.setFillColor(RED); doc.rect(X0,MT,TW,HB,'F');
-  doc.addImage(LOGO,'PNG',X0+TW-34,MT+3,30,30*134/522);
+  doc.addImage(LOGO,'PNG',X0+TW-38,MT+3,34,34*134/522);
   /* Header: company, project and payment plan only */
-  arText(doc,'Najdar Developments',X0+6,MT+8,{pt:8.5,color:'#FFE5CC'});
-  arText(doc,(PROJECTS[u.p]||'9NORTH'),X0+6,MT+17,{pt:13,weight:600,color:'#FFFFFF'});
-  arText(doc,'Payment plan — '+s.pl.ar,X0+6,MT+25,{pt:9.5,color:'#FFE5CC'});
+  arText(doc,'Najdar Developments',X0+7,MT+9,{pt:9.5,color:'#FFE5CC'});
+  arText(doc,(PROJECTS[u.p]||'9NORTH'),X0+7,MT+19,{pt:15,weight:600,color:'#FFFFFF'});
+  arText(doc,'Payment plan — '+s.pl.ar,X0+7,MT+28,{pt:11,color:'#FFE5CC'});
   let y=MT+HB+2;
   const all=s.rows.map(r=>({ar:r.name,v:[dstr(r.date),fmt(r.amt),pct(r.pct)],kind:r.kind}));
   all.push({ar:'Total (unit price)',v:['',fmt(s.P),'100%'],kind:'tot'});
   all.push({ar:'Maintenance (outside the price)',v:['',fmt(s.maint),'10%'],kind:'tot'});
   all.push({ar:'Total including maintenance',v:['',fmt(s.grand),''],kind:'tot'});
   const x0=X0, tw=TW, topY=y, botY=H-13;
-  const rh=Math.min(8.5,(botY-topY)/(all.length+1)), fs=Math.min(10,rh*1.55);
-  const cw=[tw*.36,tw*.20,tw*.28,tw*.16];
+  const rh=Math.min(9.6,(botY-topY)/(all.length+1)), fs=Math.min(11.5,rh*1.6);
+  const cw=[tw*.34,tw*.20,tw*.30,tw*.16];
   let yy=topY;
   const line=(name,vals,fill,color,bold)=>{
     doc.setFillColor(fill); doc.setDrawColor(LINE); doc.rect(x0,yy,tw,rh,'FD');
