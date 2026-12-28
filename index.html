@@ -724,6 +724,33 @@ function postShared(code,rec){
       body:JSON.stringify({code:String(code||'').toUpperCase(),p:rec.p,poly:rec.poly,ts:rec.ts||Date.now()})}).catch(function(){});
   }catch(e){}
 }
+/* one-time quiet migration: outlines drawn before the store existed live only on his device.
+   Each one is pushed once, and only when the store has nothing newer for that unit. */
+let MIGRATING=false;
+async function migrateLocal(){
+  if(MIGRATING) return 0;
+  MIGRATING=true;
+  try{
+    const loc=manualAll();
+    const todo=Object.keys(loc).filter(function(c){
+      const r=loc[c];
+      if(!r||r.removed||!r.poly||r.poly.length<3) return false;
+      const s=SHARED[String(c).toUpperCase()];
+      return !s||(s.ts||0)<(r.ts||0);
+    });
+    const batch=todo.slice(0,120);   /* at most 120 per page load, so a big set never floods the endpoint */
+    if(!batch.length) return 0;
+    for(const c of batch){
+      postShared(c,loc[c]);
+      await new Promise(function(r){ setTimeout(r,120); });
+    }
+    await new Promise(function(r){ setTimeout(r,2500); });
+    const before=Object.keys(SHARED).length;
+    await loadShared();
+    return Object.keys(SHARED).length-before;
+  }catch(e){ return 0; }
+  finally{ MIGRATING=false; }
+}
 /* the newest hand-drawn outline for a unit: this device or the shared store */
 function handFor(code){
   const k=String(code||'').toUpperCase();
@@ -1428,7 +1455,10 @@ $('refreshBtn').addEventListener('click',()=>loadUnits(true));
 $('dpDate').valueAsDate=new Date();
 applyBuildingParam();
 loadUnits(false);
-loadShared().then(function(ok){ if(ok&&typeof renderPlan==='function'){ try{ renderPlan(); }catch(e){} } });
+loadShared().then(function(ok){
+  if(ok&&typeof renderPlan==='function'){ try{ renderPlan(); }catch(e){} }
+  if(ok) migrateLocal().then(function(n){ if(n>0){ try{ renderPlan(); }catch(e){} toast('Uploaded '+n+' outline'+(n===1?'':'s')+' to the shared store'); } });
+});
 </script><script>/* ============ Manual placement of a unit on the floor plan ============
    Pick the unit, tap its place on the drawing (Point) or tap its corners (Outline), Save.
    Saved on this device; a manual placement always wins over the automatic match. */
