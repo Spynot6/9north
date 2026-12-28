@@ -530,7 +530,7 @@ function syncLabel(){
 function snapshotLabel(){
   let t=''; try{ t=localStorage.getItem('nd_time'); }catch(e){}
   if(t){ const d=new Date(t); if(!isNaN(d)) return d.toLocaleDateString('en-GB',{day:'numeric',month:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
-  return '19/12/2026 (built-in copy)';
+  return '28/12/2026 (built-in copy)';
 }
 function showStale(on){
   const n=$('staleNote'); if(!n) return;
@@ -544,7 +544,7 @@ async function loadUnits(manual){
     let cached=null;
     try{ cached=JSON.parse(localStorage.getItem('nd_units')||'null'); }catch(e){}
     setUnits((cached&&cached.length)?cached:BAKED_UNITS);
-    $('syncTxt').textContent=cached?('Last saved copy: '+syncLabel()):'saved units — 19/12/2026';
+    $('syncTxt').textContent=cached?('Last saved copy: '+syncLabel()):'saved units — 28/12/2026';
   }
   if(manual) $('syncTxt').textContent='Refreshing…';
   try{
@@ -700,6 +700,41 @@ function polyBox(poly){
   for(const q of poly){ if(q[0]<x0)x0=q[0]; if(q[0]>x1)x1=q[0]; if(q[1]<y0)y0=q[1]; if(q[1]>y1)y1=q[1]; }
   return {cx:(x0+x1)/2,cy:(y0+y1)/2,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)};
 }
+/* ---- outlines shared between his devices (Google Apps Script store, append-only) ---- */
+const SHARED_API='https://script.google.com/macros/s/AKfycbwvJwcw5XWTt91zstGRylrNk23ZXEANr33fzMnxc3ViLI39zKaoSZBT-eQobcl45U9p3w/exec';
+let SHARED={};
+function sharedShape(code){
+  const r=SHARED[String(code||'').toUpperCase()];
+  return (r&&r.poly&&r.poly.length>2)?r:null;
+}
+async function loadShared(){
+  if(!SHARED_API) return false;
+  try{
+    const r=await fetch(SHARED_API+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(j&&j.placements){ SHARED=j.placements; return true; }
+  }catch(e){ /* offline: the copy on this device still works */ }
+  return false;
+}
+function postShared(code,rec){
+  if(!SHARED_API||!rec||!rec.poly||rec.poly.length<3) return;
+  try{
+    fetch(SHARED_API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({code:String(code||'').toUpperCase(),p:rec.p,poly:rec.poly,ts:rec.ts||Date.now()})}).catch(function(){});
+  }catch(e){}
+}
+/* the newest hand-drawn outline for a unit: this device or the shared store */
+function handFor(code){
+  const k=String(code||'').toUpperCase();
+  const loc=manualGet(k), shr=sharedShape(k);
+  const lt=(loc&&!loc.removed)?(loc.ts||0):-1;
+  const st=shr?(shr.ts||0):-1;
+  if(lt<0&&st<0) return null;
+  if(st>lt) return {p:shr.p,poly:shr.poly,ts:st,src:'shared'};
+  if(lt<0) return null;
+  return {p:loc.p,poly:loc.poly||null,cx:loc.cx,cy:loc.cy,w:loc.w,h:loc.h,ts:lt,src:'device'};
+}
 /* One place decides which outline a unit has. A frozen hand-drawn outline comes first and ends
    the search: the automatic number match, a device-local edit and a re-derived shape never
    replace it. */
@@ -707,8 +742,8 @@ function planPolyOf(code,pageNo){
   const k=String(code||'').toUpperCase();
   const L=lockedShape(k);
   if(L) return {p:L.p,poly:L.poly,locked:true};
-  const man=manualGet(k);
-  if(man&&!man.removed&&man.poly&&man.poly.length>2) return {p:man.p,poly:man.poly,locked:false};
+  const H=handFor(k);
+  if(H&&H.poly&&H.poly.length>2) return {p:H.p,poly:H.poly,locked:false};
   const bk=bakedManual(k);
   if(bk&&!bk.removed&&bk.poly&&bk.poly.length>2) return {p:bk.p,poly:bk.poly,locked:false};
   const s=(typeof PLAN_SHAPES!=='undefined')?PLAN_SHAPES[k]:null;
@@ -727,12 +762,10 @@ function resolvePlan(u){
   const LK=lockedShape(u.code);
   if(LK) return {code:u.code,pu:Object.assign({p:LK.p},polyBox(LK.poly)),poly:LK.poly,how:'locked'};
   if(typeof PLAN_UNITS==='undefined') return null;
-  const man=manualGet(u.code);
-  if(man&&!man.removed) return {code:u.code,pu:{p:man.p,cx:man.cx,cy:man.cy,w:man.w,h:man.h},poly:man.poly||null,how:'manual'};
-  if(!man){
-    const baked=bakedManual(u.code);
-    if(baked) return {code:u.code,pu:{p:baked.p,cx:baked.cx,cy:baked.cy,w:baked.w,h:baked.h},poly:baked.poly||null,how:'manual'};
-  }
+  const H=handFor(u.code);
+  if(H) return {code:u.code,pu:Object.assign({p:H.p},(H.poly&&H.poly.length>2)?polyBox(H.poly):{cx:H.cx,cy:H.cy,w:H.w,h:H.h}),poly:H.poly||null,how:'manual'};
+  const baked=bakedManual(u.code);
+  if(baked) return {code:u.code,pu:{p:baked.p,cx:baked.cx,cy:baked.cy,w:baked.w,h:baked.h},poly:baked.poly||null,how:'manual'};
   if(PLAN_UNITS[u.code]) return {code:u.code,pu:PLAN_UNITS[u.code],how:'code'};
   const p=planCodeParts(u.code); if(!p) return null;
   const hit=planIndex()[p.b+':'+p.n];
@@ -959,7 +992,9 @@ function renderPlan(){
     else if(selRes.how==='manual') selMsg='<span class="planOk">'+sel+' placed by hand</span>';
     else if(selRes.how==='number') selMsg='<span class="planOk">'+sel+' matched on the drawing as '+selRes.code+'</span>';
   }
-  note.innerHTML=`<span><span class="flr" dir="rtl">${meta.floor}</span> — ${NORTH_BLD[b]||b} · ${n} unit${n===1?'':'s'} available on this floor${meta.extra?' · '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
+  const bName=NORTH_BLD[b]||b, fEn=pageFloorLabel(key);
+  const bTag=(String(bName).toLowerCase()===String(fEn).toLowerCase())?'':bName+' · ';
+  note.innerHTML=`<span><span class="flr" dir="rtl">${meta.floor}</span> — ${bTag}${n} unit${n===1?'':'s'} available on this floor${meta.extra?' · '+meta.extra:''}${unm}</span>`+selMsg+`<span class="planHint">Zoom with the mouse wheel or two fingers · Drag to pan</span>`;
   const pp=$('planPlace');
   if(pp) pp.addEventListener('click',e=>{ e.stopPropagation(); if(window.__manualEditor) window.__manualEditor.start(); });
 }
@@ -1257,6 +1292,11 @@ function flOf(f){
   if(/basement/i.test(a)) return parts.join(' / ');
   return parts.join(' / ')+' floor';
 }
+function locLine(bld,floor){
+  const f=flOf(floor), b=String(bld||'').trim();
+  if(b&&f.toLowerCase().indexOf(b.toLowerCase())>=0) return 'Unit location — '+f;
+  return 'Unit location — '+b+' · '+f;
+}
 function drawPlanPage(doc,W,H,u,d){
   const RED='#91292A',INK='#2B1B1B',MUT='#7A6B62';
   doc.setFillColor('#F3ECE3'); doc.rect(0,0,W,H,'F');
@@ -1268,7 +1308,7 @@ function drawPlanPage(doc,W,H,u,d){
   doc.setTextColor('#FFFFFF'); doc.setFont('helvetica','bold'); doc.setFontSize(13);
   doc.text(String(PROJECTS[u.p]||'9NORTH'),X0+6,MT+17);
   doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor('#FFE5CC');
-  doc.text('Unit location — '+d.bld+' · '+flOf(d.floor),X0+6,MT+25);
+  doc.text(locLine(d.bld,d.floor),X0+6,MT+25);
   const iw=d.iw, ih=d.ih;
   const ix=(W-iw)/2;
   const top0=MT+HB+10, bot0=H-12, blockH=ih+18;
@@ -1388,6 +1428,7 @@ $('refreshBtn').addEventListener('click',()=>loadUnits(true));
 $('dpDate').valueAsDate=new Date();
 applyBuildingParam();
 loadUnits(false);
+loadShared().then(function(ok){ if(ok&&typeof renderPlan==='function'){ try{ renderPlan(); }catch(e){} } });
 </script><script>/* ============ Manual placement of a unit on the floor plan ============
    Pick the unit, tap its place on the drawing (Point) or tap its corners (Outline), Save.
    Saved on this device; a manual placement always wins over the automatic match. */
@@ -1519,6 +1560,7 @@ loadUnits(false);
     }
     if(!rec){ msg(d.poly&&d.poly.length?'An outline needs at least three points':'Tap the drawing first'); return; }
     manualSet(code,rec);
+    postShared(code,rec);
     toast('Saved '+code);
     stop(); renderPlan();
   }
