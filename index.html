@@ -188,6 +188,8 @@ header{background:transparent;max-width:1320px;margin:auto;padding:28px 28px 20p
 .staleNote{max-width:1320px;margin:0 auto 18px;padding:13px 18px;display:flex;gap:11px;align-items:flex-start;background:#fff4e2;border:1px solid #d4b093;border-inline-start:4px solid #b8863b;border-radius:10px;color:#5f3520;font-size:13px;line-height:1.75;direction:ltr;text-align:left}
 .staleNote[hidden]{display:none}
 .staleNote b{font-weight:600;color:#8a2b1c}
+.staleNote.gone{background:#fdecec;border-color:#dfb3ae;border-inline-start-color:#b8261b;color:#5f1f1f}
+.staleNote.gone b{color:#a3231a}
 @media(max-width:520px){.staleNote{margin:0 12px 14px;font-size:12px;padding:11px 13px}}
 .wrap{max-width:1320px;padding:0 28px 20px;grid-template-columns:410px minmax(0,1fr);gap:26px;align-items:start}
 .card{border-radius:14px;padding:28px;border:1px solid #e5ccb5;box-shadow:0 14px 40px #00000012;overflow:hidden}.card h2{font-size:18px;font-weight:600;margin-bottom:22px;display:flex;align-items:center;gap:10px;line-height:1.6}.card h2:before{content:'';width:3px;height:19px;background:var(--gold);border-radius:1px;flex-shrink:0}
@@ -276,6 +278,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
   <div class="sync"><span id="syncTxt">Loading units…</span><button id="refreshBtn" type="button">Refresh</button></div>
 </header>
 <div class="staleNote" id="staleNote" role="status" aria-live="polite" hidden><span aria-hidden="true">&#9888;</span><span><b>Prices may be out of date.</b> <span id="staleTxt"></span></span></div>
+<div class="staleNote gone" id="goneNote" role="alert" aria-live="assertive" hidden><span aria-hidden="true">&#9888;</span><span><b>Unit no longer available.</b> <span id="goneTxt"></span></span></div>
 <section class="hero" aria-labelledby="page-title">
   <div class="hero-copy">
     <div class="eyebrow">THE NAJDAR COLLECTION</div>
@@ -373,7 +376,7 @@ const CONFIG = {
   SHEET_XLSX_URL: 'https://docs.google.com/spreadsheets/d/1TwkrlzhBJxrb2pWu7aJwgHmeRhkw_DaBflXYms7v3NE/export?format=xlsx',
   NORTH_CSV_URL: 'https://docs.google.com/spreadsheets/d/1TwkrlzhBJxrb2pWu7aJwgHmeRhkw_DaBflXYms7v3NE/gviz/tq?tqx=out:csv&sheet=Availability',
   AVAILABLE_WORDS: ['available','Available'],
-  AUTO_REFRESH_SEC: 300,
+  AUTO_REFRESH_SEC: 60,
   MAINT_PCT: 0.10,
   MAINT_MONTHS_BEFORE: 6,
   DELIVERY_MONTHS: 36,
@@ -537,20 +540,85 @@ function showStale(on){
     n.hidden=false;
   } else { n.hidden=true; }
 }
+/* ===== withdrawn units =====
+   Once the sheet drops a unit, this device remembers it: the saved copy and the built-in copy
+   never bring it back, so a failed sheet read cannot quote a withdrawn unit. */
+const GONE_KEY='nd_gone';
+function goneAll(){ try{ return JSON.parse(localStorage.getItem(GONE_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function goneHas(code){ return !!goneAll()[String(code||'').toUpperCase()]; }
+function filterGone(list){ const g=goneAll(); return (list||[]).filter(u=>u&&!g[String(u.code||'').toUpperCase()]); }
+function noteWithdrawals(prevCodes,live){
+  if(!prevCodes||!prevCodes.length) return;
+  const liveSet=new Set(live.map(u=>String(u.code).toUpperCase()));
+  /* a partial or broken read must not tombstone half the inventory */
+  if(liveSet.size<prevCodes.length*0.6) return;
+  const g=goneAll(); let ch=false;
+  prevCodes.forEach(c=>{ if(!liveSet.has(c)&&!g[c]){ g[c]=new Date().toISOString(); ch=true; } });
+  [...liveSet].forEach(c=>{ if(g[c]){ delete g[c]; ch=true; } });   /* a unit that comes back is quoted again */
+  if(ch){ try{ localStorage.setItem(GONE_KEY,JSON.stringify(g)); }catch(e){} }
+}
+/* ===== a unit that is not in the sheet is shown as unavailable, never quoted ===== */
+let GONE_CODE=null;
+function cleanCode(code){ return String(code||'').toUpperCase().replace(/[^A-Z0-9\-_]/g,'').slice(0,24); }
+function showGone(code){
+  GONE_CODE=cleanCode(code);
+  const sel=$('unit');
+  if(sel){ ensureOpt(sel,GONE_CODE,GONE_CODE+' — no longer available'); sel.value=GONE_CODE; }
+  $('area').value=''; $('price').value=''; $('netPrice').value='';
+  $('unitInfo').innerHTML='<div class="empty">Unit <b>'+GONE_CODE+'</b> is no longer available, so there is no price to quote. Choose another unit.</div>';
+  const n=$('goneNote');
+  if(n){ $('goneTxt').innerHTML='Unit <b>'+GONE_CODE+'</b> is no longer in the Availability sheet. This page has stopped quoting it — pick another unit, or check with the developer before sending anything.'; n.hidden=false; }
+  const sb=$('saveBar'); if(sb) sb.style.display='none';
+  const eb=$('exportBtn'); if(eb) eb.disabled=true;
+  renderTable(); renderPlan();
+}
+function clearGone(){
+  if(!GONE_CODE) return;
+  GONE_CODE=null;
+  const n=$('goneNote'); if(n) n.hidden=true;
+  const eb=$('exportBtn'); if(eb) eb.disabled=false;
+}
+/* a link that carries a unit: index.html?unit=A-003 (or #A-003) opens it, or says it is gone */
+let _uDone=false;
+function unitParam(){
+  let c='';
+  try{ const q=new URLSearchParams(location.search); c=String(q.get('unit')||q.get('u')||''); }catch(e){}
+  if(!c) c=String(location.hash||'').replace(/^#/,'');
+  return cleanCode(c);
+}
+function selectByCode(code){
+  const u=findUnit(code); if(!u) return false;
+  clearGone();
+  ensureOpt($('project'),u.p,PROJECTS[u.p]||u.p); $('project').value=u.p;
+  fillModels(); ensureOpt($('model'),u.typ,u.typ); $('model').value=u.typ; _typeBypass=true;
+  fillViews(); ensureOpt($('view'),u.view,u.view); $('view').value=u.view;
+  fillLevels(); ensureOpt($('level'),u.level,u.level); $('level').value=u.level;
+  fillCodes(); $('unit').value=u.code; showUnit(); syncGate();
+  return $('unit').value===u.code;
+}
+function applyUnitParam(){
+  const c=unitParam(); if(!c||_uDone||!UNITS.length) return;
+  _uDone=true;
+  if(selectByCode(c)) return;
+  ensureOpt($('project'),'north',PROJECTS['north']||'9NORTH'); $('project').value='north';
+  showGone(c);
+}
 async function loadUnits(manual){
   if(!UNITS.length){
     let cached=null;
     try{ cached=JSON.parse(localStorage.getItem('nd_units')||'null'); }catch(e){}
-    setUnits((cached&&cached.length)?cached:BAKED_UNITS);
+    setUnits(filterGone((cached&&cached.length)?cached:BAKED_UNITS));
     $('syncTxt').textContent=cached?('Last saved copy: '+syncLabel()):'saved units — 28/12/2026';
   }
   if(manual) $('syncTxt').textContent='Refreshing…';
   try{
     const live=await fetchLiveUnits();
     if(!live.length) throw new Error('no available units');
+    const prev=UNITS.map(u=>String(u.code).toUpperCase());
     const sig=JSON.stringify(live);
     const same=(sig===lastSig)&&UNITS.length>0;
     lastSig=sig; failStreak=0;
+    noteWithdrawals(prev,live);
     if(!same) setUnits(live);
     try{ localStorage.setItem('nd_units',sig); localStorage.setItem('nd_time',new Date().toISOString()); }catch(e){}
     $('syncTxt').textContent='Live from the sheet — '+syncLabel();
@@ -563,6 +631,7 @@ async function loadUnits(manual){
     if(manual) toast('Could not reach the live sheet. Showing the last saved copy.');
   }
   applyBuildingParam();
+  applyUnitParam();
   lastLoad=Date.now();
 }
 let lastLoad=0, lastSig=null, failStreak=0;
@@ -576,7 +645,8 @@ function keepSelection(fn){
   if(c){
     $('unit').value=c;
     if($('unit').value===c){ showUnit(); if(oldP && $('price').value!==oldP) toast('Unit price '+c+' changed in the sheet — check the proposal.',6000); }
-    else toast('Unit '+c+' is no longer available (sold or removed).',6000);
+    else if(!UNITS.some(u=>u.code===c)) showGone(c);
+    else toast('Unit '+c+' moved in the sheet — pick it again from the list.',6000);
   }
 }
 if(CONFIG.AUTO_REFRESH_SEC>0){
@@ -634,6 +704,7 @@ const unitArea = u => +(u.land ? u.inA : u.inA+u.outA).toFixed(2);
 function discPct(){ return Math.min(Math.max(parseFloat($('disc').value)||0,0),90)/100; }
 function showUnit(){
   const u=cur(), d=discPct();
+  if(u) clearGone();
   $('area').value=u?unitArea(u):'';
   $('price').value=u?Math.round(u.total):'';
   $('netPrice').value=u&&d>0?fmt(u.total*(1-d)):'';
