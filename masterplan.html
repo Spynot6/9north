@@ -648,53 +648,8 @@ document.addEventListener('keydown',e=>{
 },true);
 </script>
 <script>
-/* subtle depth on the masterplan scene: pointer + device tilt + idle drift + slow breathing zoom */
-(function(){
- const vp=document.getElementById('viewport'),sc=document.querySelector('.scene');
- if(!vp||!sc)return;
- if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const A=1.0,B=0.8;
- let tx=0,ty=0,cx=0,cy=0,idle=true,idleAt=0,last=0,t0=performance.now(),raf=0;
- const busy=()=>sc.classList.contains('is-flying')||sc.classList.contains('is-closeup')||sc.classList.contains('is-playing')||sc.classList.contains('is-plaza')||sc.classList.contains('is-split')||document.body.classList.contains('is-walking');
- function frame(now){
-  raf=requestAnimationFrame(frame);
-  if(document.hidden)return;
-  const dt=last?Math.min(80,now-last):16;last=now;
-  const el=(now-t0)/1000;
-  const gx=(idle||busy())?Math.sin(el*0.19)*A*0.45:tx;
-  const gy=(idle||busy())?Math.cos(el*0.15)*B*0.45:ty;
-  const k=1-Math.pow(0.0025,dt/1000);
-  cx+=(gx-cx)*k;cy+=(gy-cy)*k;
-  if(busy())return;
-  const s=1.045+Math.sin(el*0.11)*0.004;
-  vp.style.transform='translate3d('+cx.toFixed(3)+'%,'+cy.toFixed(3)+'%,0) scale('+s.toFixed(4)+')';
- }
- sc.addEventListener('pointermove',e=>{
-  if(busy()||e.pointerType==='touch')return;
-  const r=sc.getBoundingClientRect();
-  tx=((e.clientX-r.left)/r.width-0.5)*2*A;
-  ty=((e.clientY-r.top)/r.height-0.5)*2*B;
-  idle=false;idleAt=performance.now();
- },{passive:true});
- sc.addEventListener('pointerleave',()=>{idle=true});
- setInterval(()=>{if(!idle&&performance.now()-idleAt>2000)idle=true},600);
- function tilt(e){
-  if(busy()||(e.gamma==null&&e.beta==null))return;
-  tx=Math.max(-1,Math.min(1,(e.gamma||0)/22))*A;
-  ty=Math.max(-1,Math.min(1,((e.beta||45)-45)/22))*B;
-  idle=false;idleAt=performance.now();
- }
- const attachTilt=()=>{try{window.addEventListener('deviceorientation',tilt,{passive:true})}catch(_){}};
- if(typeof DeviceOrientationEvent!=='undefined'){
-  if(typeof DeviceOrientationEvent.requestPermission==='function'){
-   const ask=()=>{try{DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted')attachTilt()}).catch(()=>{})}catch(_){}};
-   sc.addEventListener('touchstart',ask,{once:true,passive:true});
-   sc.addEventListener('click',ask,{once:true});
-  }else attachTilt();
- }
- raf=requestAnimationFrame(frame);
- window.addEventListener('pagehide',()=>cancelAnimationFrame(raf));
-})();
+/* The plan sits completely still: the pointer tilt, idle drift and breathing zoom were removed on request (Dec 31). */
+(function(){var vp=document.getElementById('viewport');if(vp)vp.style.transform='';})();
 </script>
 <script>
 /* Cars loop: the clip plays over the still masterplan; the still stays whenever the clip cannot play. */
