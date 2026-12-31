@@ -146,7 +146,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
 .canvas.is-closeup .master-video,.scene.is-plaza .master-video,.scene.is-playing .master-video{display:none}
 @media(prefers-reduced-motion:reduce){.canvas .master-video{display:none}}
 /* The whole plan is fitted inside the frame; a blurred, darkened copy of the same clip fills the rest so the page still reads full-bleed. */
-.scene .master-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;pointer-events:none;z-index:0;filter:blur(26px) brightness(.5) saturate(.9);transform:scale(1.08)}
+.scene .master-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;pointer-events:none;z-index:0;filter:blur(18px) brightness(.38) saturate(.85);transform:scale(1.08)}
 .scene .viewport{position:relative;z-index:1}
 .scene.is-closeup .master-backdrop,.scene.is-plaza .master-backdrop,.scene.is-playing .master-backdrop{display:none}
 @media(prefers-reduced-motion:reduce){.scene .master-backdrop{display:none}}
