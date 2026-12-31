@@ -151,6 +151,10 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
 .controls,.scene-note{z-index:5}
 .scene.is-closeup .master-backdrop,.scene.is-plaza .master-backdrop,.scene.is-playing .master-backdrop{display:none}
 @media(prefers-reduced-motion:reduce){.scene .master-backdrop{display:none}}
+/* Where the frame is close to the clip's own shape, the clip itself is spread to the edges instead of leaving side strips. */
+.canvas.is-stretch{transition:none}
+.canvas.is-stretch .master-image,.canvas.is-stretch .master-video{width:100%;height:100%;object-fit:fill}
+.scene.has-stretch .master-backdrop{display:none}
 </style>
 </head><body><div id="pwGate" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
   <form class="pwcard" id="pwForm" novalidate>
@@ -344,7 +348,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!paperVeil.hidden){
 document.querySelectorAll('[data-zone]').forEach(el=>{el.addEventListener('click',()=>cinematicToZone(el.dataset.zone));if(el.tagName!=='BUTTON')el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cinematicToZone(el.dataset.zone)}})});
 function fitZoom(){const h=viewport.clientHeight,w=viewport.clientWidth;const ratio=selectedZone&&closeup.naturalWidth?closeup.naturalWidth/closeup.naturalHeight:1600/893;if(selectedZone){if(h<=w)return 1;const imgH=Math.min(w,h*ratio)/ratio;return Math.min(3,Math.max(1,h/imgH))}/* masterplan: fit the whole plan inside the frame, with a margin so the depth drift never clips its edges */return Math.max(0.2,Math.min(0.94,(h*0.94)/(w/ratio)))}
 function centerView(){viewport.scrollTo(Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2),Math.max(0,(viewport.scrollHeight-viewport.clientHeight)/2))}
-function setZoom(z){if(selectedZone===10){zoom=1;canvas.style.width='100%';canvas.style.height='100%';canvas.style.margin='0';viewport.style.alignItems='center';return}canvas.style.height='';zoom=Math.max(0.2,Math.min(4.5,z));const base=selectedZone&&closeup.naturalWidth?Math.min(viewport.clientWidth,viewport.clientHeight*closeup.naturalWidth/closeup.naturalHeight):viewport.clientWidth;canvas.style.width=(base*zoom)+'px';canvas.style.margin=zoom<=1?'auto':'0';viewport.style.alignItems=zoom>1?'flex-start':'center';}
+function setZoom(z){const svgEl=canvas.querySelector('svg');if(selectedZone===10){canvas.classList.remove('is-stretch');scene.classList.remove('has-stretch');if(svgEl)svgEl.removeAttribute('preserveAspectRatio');zoom=1;canvas.style.width='100%';canvas.style.height='100%';canvas.style.margin='0';viewport.style.alignItems='center';return}if(!selectedZone){const vw=viewport.clientWidth,vh=viewport.clientHeight,ar=1600/893;if(vw>0&&vh>0){const da=Math.max((vw/vh)/ar,ar/(vw/vh));/* spread the clip itself to the edges only while the distortion stays mild; a portrait phone would stretch it four times over, so it keeps the fitted plan there */if(da<=1.35){canvas.classList.add('is-stretch');scene.classList.add('has-stretch');if(svgEl)svgEl.setAttribute('preserveAspectRatio','none');zoom=1;canvas.style.width=vw+'px';canvas.style.height=vh+'px';canvas.style.margin='0';viewport.style.alignItems='center';return}}}canvas.classList.remove('is-stretch');scene.classList.remove('has-stretch');if(svgEl)svgEl.removeAttribute('preserveAspectRatio');canvas.style.height='';zoom=Math.max(0.2,Math.min(4.5,z));const base=selectedZone&&closeup.naturalWidth?Math.min(viewport.clientWidth,viewport.clientHeight*closeup.naturalWidth/closeup.naturalHeight):viewport.clientWidth;canvas.style.width=(base*zoom)+'px';canvas.style.margin=zoom<=1?'auto':'0';viewport.style.alignItems=zoom>1?'flex-start':'center';}
 document.getElementById('reset').onclick=()=>{setZoom(fitZoom());centerView()};setZoom(fitZoom());centerView();window.addEventListener('resize',()=>{setZoom(fitZoom());centerView()});/* the plan can be measured before the layout settles: re-fit and centre once the page and its image are in */window.addEventListener('load',()=>{if(canvas.classList.contains('is-closeup'))return;setZoom(fitZoom());centerView()});
 
 /* Inventory: hover button + paper overlay (concept only, no live unit data yet) */
@@ -702,7 +706,7 @@ document.addEventListener('keydown',e=>{
  function live(){v.classList.add('is-live')}
  function quiet(){v.classList.remove('is-live')}
  function blocked(){return document.hidden||!cv||!sc||cv.classList.contains('is-closeup')||sc.classList.contains('is-playing')||sc.classList.contains('is-plaza')||reduce.matches}
- function start(){if(blocked())return;vids.forEach(function(x){var p=x.play();if(p&&p.catch)p.catch(function(){})})}
+ function start(){if(blocked())return;vids.forEach(function(x){if(!x.getClientRects().length)return;var p=x.play();if(p&&p.catch)p.catch(function(){})})}
  function stop(){vids.forEach(function(x){try{x.pause()}catch(e){}})}
  v.addEventListener('playing',live);
  v.addEventListener('error',quiet);
