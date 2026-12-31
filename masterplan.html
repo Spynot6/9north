@@ -148,6 +148,7 @@ html:not(.pw-ok) body>*:not(#pwGate){display:none!important}
 /* The whole plan is fitted inside the frame; a blurred, darkened copy of the same clip fills the rest so the page still reads full-bleed. */
 .scene .master-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;pointer-events:none;z-index:0;filter:blur(18px) brightness(.38) saturate(.85);transform:scale(1.08)}
 .scene .viewport{position:relative;z-index:1}
+.controls,.scene-note{z-index:5}
 .scene.is-closeup .master-backdrop,.scene.is-plaza .master-backdrop,.scene.is-playing .master-backdrop{display:none}
 @media(prefers-reduced-motion:reduce){.scene .master-backdrop{display:none}}
 </style>
