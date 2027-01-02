@@ -94,6 +94,8 @@
   .card .name { font-size: 14.5px; font-weight: 600; line-height: 1.35; }
   .card .en { font-size: 11.5px; color: var(--muted); text-align: right; }
   .card .live { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  a.card { text-decoration: none; }
+  .card .open { font-size: 10.5px; color: #8db4ff; margin-top: 4px; }
   .note { margin: 20px 2px 0; font-size: 12px; line-height: 1.8; color: #7f8891; }
   @media (prefers-reduced-motion: reduce) { .card, .bar button { transition: none; } }
 </style>
@@ -128,6 +130,10 @@
 <h2>عالمي</h2>
 <div class="grid" id="grid-intl"></div>
 
+<h2>قنوات بمواقعها</h2>
+<div class="grid" id="grid-site"></div>
+<p class="note">القنوات دي بتبث من موقعها الرسمي مش من يوتيوب، فبتفتح في تاب جديد على موقع القناة.</p>
+
 <p class="note">
   كل القنوات دي بتبث من صفحاتها الرسمية على يوتيوب. لو قناة مش اشتغلت، معناها البث بتاعها اتغيّر أو وقف مؤقتًا،
   دوس على «افتح على يوتيوب» وهي هتوديك للبث الحالي على القناة.
@@ -153,7 +159,18 @@ var CHANNELS = [
   { g: 'intl', name: 'DW News', en: 'دويتشه فيله', id: 'LuKwFajn37U', cid: 'UCknLrEdhRCp1aegoMqRaCZg' },
   { g: 'intl', name: 'France 24 English', en: 'فرانس 24', id: 'HvZt-nh9sGg', cid: 'UCQfwfsi5VrQ8yKZ-UWmAEFg' },
   { g: 'intl', name: 'Bloomberg TV', en: 'بلومبرج', id: 'QB5BNdBFujE', cid: 'UCIALMKvObZNtJ6AmdCLP7Lg' },
-  { g: 'intl', name: 'NASA', en: 'ناسا', id: 'rDQq1ERybPI', cid: 'UCLA_DiR1FfKNvjuUpBHmylQ' }
+  { g: 'intl', name: 'NASA', en: 'ناسا', id: 'rDQq1ERybPI', cid: 'UCLA_DiR1FfKNvjuUpBHmylQ' },
+  { g: 'site', name: 'العربي 2', en: 'Al Araby 2', url: 'https://www.alaraby2.com/live' },
+  { g: 'site', name: 'روتانا سينما', en: 'Rotana Cinema', url: 'https://rotana.net/ar/channels/#/live/rotana-cinema' },
+  { g: 'site', name: 'روتانا سينما مصر', en: 'Rotana Cinema Masr', url: 'https://rotana.net/ar/channels/#/live/rotana-cinemamasr' },
+  { g: 'site', name: 'روتانا كوميدي', en: 'Rotana Comedy', url: 'https://rotana.net/ar/channels/#/live/rotana-comedy' },
+  { g: 'site', name: 'روتانا دراما', en: 'Rotana Drama', url: 'https://rotana.net/ar/channels/#/live/rotana-drama' },
+  { g: 'site', name: 'روتانا كلاسيك', en: 'Rotana Classic', url: 'https://rotana.net/ar/channels/#/live/rotana-classical' },
+  { g: 'site', name: 'روتانا خليجية', en: 'Rotana Khalijia', url: 'https://rotana.net/ar/channels/#/live/rotana-khaleejiya' },
+  { g: 'site', name: 'روتانا كليب', en: 'Rotana Clip', url: 'https://rotana.net/ar/channels/#/live/rotana-clip' },
+  { g: 'site', name: 'روتانا موسيقى', en: 'Rotana Music', url: 'https://rotana.net/ar/channels/#/live/rotana-music' },
+  { g: 'site', name: 'روتانا الرسالة', en: 'Rotana Al Resalah', url: 'https://rotana.net/ar/channels/#/live/rotana-risala' },
+  { g: 'site', name: 'LBC', en: 'LBC Lebanon', url: 'https://rotana.net/ar/channels/#/live/rotana-lbc' }
 ];
 
 var shell = document.getElementById('player-shell');
@@ -170,18 +187,32 @@ var apiReady = false;
 var pending = null;
 
 function render() {
-  var ar = document.getElementById('grid-ar');
-  var intl = document.getElementById('grid-intl');
+  var grids = {
+    ar: document.getElementById('grid-ar'),
+    intl: document.getElementById('grid-intl'),
+    site: document.getElementById('grid-site')
+  };
   CHANNELS.forEach(function (ch, i) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'card';
-    b.setAttribute('data-i', String(i));
-    b.innerHTML = '<span class="name"></span><span class="en"></span><span class="live"><span class="dot"></span>مباشر</span>';
-    b.querySelector('.name').textContent = ch.name;
-    b.querySelector('.en').textContent = ch.en;
-    b.addEventListener('click', function () { select(ch, b); });
-    (ch.g === 'ar' ? ar : intl).appendChild(b);
+    var el, tail;
+    if (ch.url) {
+      el = document.createElement('a');
+      el.className = 'card site';
+      el.href = ch.url;
+      el.target = '_blank';
+      el.rel = 'noopener';
+      tail = '<span class="open">↗ يفتح على موقع القناة</span>';
+    } else {
+      el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'card';
+      el.setAttribute('data-i', String(i));
+      tail = '<span class="live"><span class="dot"></span>مباشر</span>';
+      el.addEventListener('click', function () { select(ch, el); });
+    }
+    el.innerHTML = '<span class="name"></span><span class="en"></span>' + tail;
+    el.querySelector('.name').textContent = ch.name;
+    el.querySelector('.en').textContent = ch.en;
+    grids[ch.g].appendChild(el);
   });
 }
 
