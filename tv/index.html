@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0d">
+<title>بث مباشر</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0b0d;
+    --panel: #14171c;
+    --panel-2: #1b1f26;
+    --line: #262b33;
+    --text: #eceff3;
+    --muted: #9aa3ad;
+    --live: #ff3b3b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+    min-height: 100svh;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin: 2px 2px 14px;
+  }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  header .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 999px; padding: 5px 10px; white-space: nowrap;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); }
+
+  /* player */
+  #player-shell { display: none; margin-bottom: 20px; }
+  #player-shell.on { display: block; }
+  .stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+  }
+  .stage iframe, .stage > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .stage .msg {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center;
+    justify-content: center; gap: 12px; text-align: center; padding: 20px; background: #000;
+  }
+  .stage .msg.on { display: flex; }
+  .stage .msg p { margin: 0; font-size: 14px; color: #c9d1d9; line-height: 1.7; }
+  .bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin: 10px 2px 0;
+  }
+  .now { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .now strong { font-size: 15px; font-weight: 700; }
+  .now span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar button {
+    flex: none; background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .bar button:active { transform: scale(.97); }
+  .ytlink {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 10px; padding: 11px 14px; border-radius: 11px; text-decoration: none;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line); font-size: 13.5px;
+  }
+  .ytlink:hover { background: #222831; }
+
+  /* channel list */
+  h2 {
+    font-size: 13px; font-weight: 600; color: var(--muted); margin: 18px 2px 10px;
+    letter-spacing: .01em;
+  }
+  h2:first-of-type { margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 620px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .card {
+    text-align: start; background: var(--panel); color: var(--text);
+    border: 1px solid var(--line); border-radius: 13px; padding: 12px 13px;
+    font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+    min-height: 74px; justify-content: center;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: background 130ms ease, border-color 130ms ease, transform 100ms ease;
+  }
+  .card:hover { background: var(--panel-2); }
+  .card:active { transform: scale(.985); }
+  .card:focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
+  .card.active { border-color: #3f4753; background: var(--panel-2); }
+  .card .name { font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+  .card .en { font-size: 11.5px; color: var(--muted); text-align: right; }
+  .card .live { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  .note { margin: 20px 2px 0; font-size: 12px; line-height: 1.8; color: #7f8891; }
+  @media (prefers-reduced-motion: reduce) { .card, .bar button { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>بث مباشر</h1>
+    <p class="sub">قنوات عربية وعالمية</p>
+  </div>
+  <span class="badge"><span class="dot"></span>مباشر</span>
+</header>
+
+<section id="player-shell" aria-live="polite">
+  <div class="stage">
+    <div id="player"></div>
+    <div class="msg" id="msg">
+      <p id="msg-text"></p>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="now"><span class="dot"></span><strong id="now-name"></strong><span id="now-sub"></span></div>
+    <button type="button" id="close">إغلاق</button>
+  </div>
+  <a class="ytlink" id="yt-link" href="#" target="_blank" rel="noopener">افتح على يوتيوب ↗</a>
+</section>
+
+<h2>عربي</h2>
+<div class="grid" id="grid-ar"></div>
+
+<h2>عالمي</h2>
+<div class="grid" id="grid-intl"></div>
+
+<p class="note">
+  كل القنوات دي بتبث من صفحاتها الرسمية على يوتيوب. لو قناة مش اشتغلت، معناها البث بتاعها اتغيّر أو وقف مؤقتًا،
+  دوس على «افتح على يوتيوب» وهي هتوديك للبث الحالي على القناة.
+</p>
+
+<script>
+var CHANNELS = [
+  { g: 'ar', name: 'الجزيرة', en: 'Al Jazeera', id: 'FelGGahCbS8', cid: 'UCfiwzLy-8yKzIbsmZTzxDgw' },
+  { g: 'ar', name: 'الجزيرة مباشر', en: 'Al Jazeera Mubasher', id: 'N8xxOD0nT1Y', cid: 'UCfiwzLy-8yKzIbsmZTzxDgw' },
+  { g: 'ar', name: 'العربية', en: 'Al Arabiya', id: 'n7eQejkXbnM', cid: 'UCahpxixMCwoANAftn6IxkTg' },
+  { g: 'ar', name: 'الحدث', en: 'Al Hadath', id: 'au8t81S0tag', cid: 'UCahpxixMCwoANAftn6IxkTg' },
+  { g: 'ar', name: 'سكاي نيوز عربية', en: 'Sky News Arabia', id: 'ppgTP8xQQsM', cid: 'UCIJXOvggjKtCagMfxvcCzAA' },
+  { g: 'ar', name: 'الإخبارية', en: 'Al Ekhbariya', id: 'QrCKDSutllU', cid: 'UCV01ajGl6nt09h40iDoHDNg' },
+  { g: 'ar', name: 'القاهرة الإخبارية', en: 'AlQahera News', id: 'AzJ2LvNa1Zs', cid: 'UCktyejXTxWaKfrgp1Oq7CMQ' },
+  { g: 'ar', name: 'إكسترا نيوز', en: 'eXtra News', id: 'q2rR_I2R9Sg', cid: 'UC65F33K2cXk9hGDbOQYhTOw' },
+  { g: 'ar', name: 'المشهد', en: 'Al Mashhad', id: '7ZXKKo_Su24', cid: 'UCWnBTuzUUDpKhJPGuDQMynA' },
+  { g: 'ar', name: 'الغد', en: 'Al Ghad', id: 'wswJ_DpeKQ4', cid: 'UCH4UNKBHSNwstan99YDoCVg' },
+  { g: 'ar', name: 'CNBC عربية', en: 'CNBC Arabia', id: 'OLbqCS3OrPM', cid: 'UCsHdPPJXT-yKVTLGkn3DSvQ' },
+  { g: 'ar', name: 'بي بي سي عربي', en: 'BBC News Arabic', id: 'O1pGmVtj2Y8', cid: 'UCelk6aHijZq-GJBBB9YpReA' },
+  { g: 'ar', name: 'فرانس 24 عربي', en: 'France 24 Arabic', id: '93g513Uth98', cid: 'UCdTyuXgmJkG_O8_75eqej-w' },
+  { g: 'intl', name: 'Al Jazeera English', en: 'الجزيرة الإنجليزية', id: 'gCNeDWCI0vo', cid: 'UCNye-wNBqNL5ZzHSJj3l8Bg' },
+  { g: 'intl', name: 'Sky News', en: 'سكاي نيوز', id: '53SxFKpbKDE', cid: 'UCoMdktPbSTixAyNGwb-UYkQ' },
+  { g: 'intl', name: 'DW News', en: 'دويتشه فيله', id: 'LuKwFajn37U', cid: 'UCknLrEdhRCp1aegoMqRaCZg' },
+  { g: 'intl', name: 'France 24 English', en: 'فرانس 24', id: 'HvZt-nh9sGg', cid: 'UCQfwfsi5VrQ8yKZ-UWmAEFg' },
+  { g: 'intl', name: 'Bloomberg TV', en: 'بلومبرج', id: 'QB5BNdBFujE', cid: 'UCIALMKvObZNtJ6AmdCLP7Lg' },
+  { g: 'intl', name: 'NASA', en: 'ناسا', id: 'rDQq1ERybPI', cid: 'UCLA_DiR1FfKNvjuUpBHmylQ' }
+];
+
+var shell = document.getElementById('player-shell');
+var playerHost = document.getElementById('player');
+var msgBox = document.getElementById('msg');
+var msgText = document.getElementById('msg-text');
+var nowName = document.getElementById('now-name');
+var nowSub = document.getElementById('now-sub');
+var ytLink = document.getElementById('yt-link');
+var closeBtn = document.getElementById('close');
+var current = null;
+var player = null;
+var apiReady = false;
+var pending = null;
+
+function render() {
+  var ar = document.getElementById('grid-ar');
+  var intl = document.getElementById('grid-intl');
+  CHANNELS.forEach(function (ch, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card';
+    b.setAttribute('data-i', String(i));
+    b.innerHTML = '<span class="name"></span><span class="en"></span><span class="live"><span class="dot"></span>مباشر</span>';
+    b.querySelector('.name').textContent = ch.name;
+    b.querySelector('.en').textContent = ch.en;
+    b.addEventListener('click', function () { select(ch, b); });
+    (ch.g === 'ar' ? ar : intl).appendChild(b);
+  });
+}
+
+function markActive(btn) {
+  var all = document.querySelectorAll('.card');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+  if (btn) btn.classList.add('active');
+}
+
+function showMessage(text) {
+  msgText.textContent = text;
+  msgBox.classList.add('on');
+}
+function hideMessage() {
+  msgBox.classList.remove('on');
+}
+
+function select(ch, btn) {
+  current = ch;
+  markActive(btn);
+  shell.classList.add('on');
+  hideMessage();
+  nowName.textContent = ch.name;
+  nowSub.textContent = ch.en;
+  ytLink.href = 'https://www.youtube.com/channel/' + ch.cid + '/live';
+  try {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) { window.scrollTo(0, 0); }
+
+  if (player && player.destroy) {
+    try { player.destroy(); } catch (e) {}
+    player = null;
+  }
+  playerHost.innerHTML = '<div id="ytplayer"></div>';
+
+  if (!apiReady) {
+    pending = ch;
+    return;
+  }
+  startPlayer(ch);
+}
+
+function startPlayer(ch) {
+  hideMessage();
+  player = new YT.Player('ytplayer', {
+    videoId: ch.id,
+    playerVars: {
+      autoplay: 1,
+      playsinline: 1,
+      rel: 0,
+      modestbranding: 1,
+      iv_load_policy: 3
+    },
+    events: {
+      onReady: function (e) {
+        try { e.target.playVideo(); } catch (err) {}
+      },
+      onError: function () {
+        showMessage('القناة مش شغالة دلوقتي على يوتيوب. دوس «افتح على يوتيوب» تحت.');
+      }
+    }
+  });
+}
+
+closeBtn.addEventListener('click', function () {
+  if (player && player.destroy) { try { player.destroy(); } catch (e) {} }
+  player = null;
+  playerHost.innerHTML = '<div id="ytplayer"></div>';
+  shell.classList.remove('on');
+  markActive(null);
+});
+
+window.onYouTubeIframeAPIReady = function () {
+  apiReady = true;
+  if (pending) { startPlayer(pending); pending = null; }
+};
+
+(function loadApi() {
+  var s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.async = true;
+  document.head.appendChild(s);
+})();
+
+render();
+</script>
+</body>
+</html>
